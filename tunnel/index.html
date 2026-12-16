@@ -125,7 +125,6 @@ a.row{color:inherit;text-decoration:none}
       <h1 class="big">Affiches</h1>
       <div class="chips" id="chips"></div>
       <div id="freeBanner" class="banner"><i></i><span>Ta première nuit est offerte. Active un combat ou un match pour l'utiliser.</span></div>
-      <p class="hd">À venir</p>
       <div id="evList"></div>
     </div>
 <style>
@@ -233,29 +232,45 @@ a.row{color:inherit;text-decoration:none}
 <script>
 {
 /* ---------- Données : affiches réelles. Heures de Paris estimées pour la démo. ---------- */
-const EV=[
- {id:'dal',sport:'MMA',name:'UFC Dallas',sub:'UFC Dallas',date:'2027-01-16',day:'16 janv.',place:'American Airlines Center, Dallas',night:'Nuit du samedi 16 au dimanche 17 janvier',info:'Carte principale vers 02:00, heure de Paris',note:"Carte en cours de finalisation : d'autres combats peuvent s'ajouter.",items:[
-  {a:'Yair Rodriguez',b:'Steve Garcia',r:'Combat principal · plumes',t:'2027-01-17T04:50:00+01:00'},
-  {a:'Daniel Rodriguez',b:'Roberto Soldić',r:'Co-main · mi-moyens',t:'2027-01-17T04:15:00+01:00'},
-  {a:'Geoff Neal',b:'Chris Curtis',r:'Mi-moyens',t:'2027-01-17T03:40:00+01:00'},
-  {a:'Ignacio Bahamondes',b:'Chidi Njokuani',r:'Mi-moyens',t:'2027-01-17T03:05:00+01:00'},
-  {a:'Sam Hughes',b:'Karolina Kowalkiewicz',r:'Pailles (F)',t:'2027-01-17T02:30:00+01:00'},
-  {a:'Ryan Spann',b:'Louie Sutherland',r:'Lourds',t:'2027-01-17T01:20:00+01:00'},
-  {a:'Magomed Zaynukov',b:'Piero Guaylupo',r:'Légers',t:'2027-01-17T00:45:00+01:00'}]},
- {id:'ao1',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 1',date:'2027-01-17',day:'17 janv.',place:'Melbourne Park, Melbourne',night:'Nuit du samedi 16 au dimanche 17 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré. Chaque court enchaîne ses matchs : impossible de savoir à l’avance quand le tien commence.',items:[]},
- {id:'ao2',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 2',date:'2027-01-18',day:'18 janv.',place:'Melbourne Park, Melbourne',night:'Nuit du dimanche 17 au lundi 18 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré.',items:[]},
- {id:'wtt',sport:'Ping-pong',name:'WTT Champions',sub:'Jour 1',date:'2027-01-19',day:'19 janv.',place:'Asie, ville à confirmer',night:'Mardi 19 janvier, décalage horaire asiatique',info:'Horaires annoncés avec le tableau',tba:"Le tableau n'est pas encore tiré. Les matchs s'enchaînent sur chaque table : on suit le direct pour t'appeler au bon moment.",items:[]},
- {id:'336',sport:'MMA',name:'UFC 336',sub:'UFC 336',date:'2027-01-30',day:'30 janv.',place:'Scotiabank Arena, Toronto',night:'Nuit du samedi 30 au dimanche 31 janvier',info:'Carte principale vers 03:00, heure de Paris',items:[
-  {a:'Joshua Van',b:'Manel Kape',r:'Combat principal · titre des mouches',t:'2027-01-31T05:55:00+01:00'},
-  {a:'Carlos Prates',b:'Michael Morales',r:'Co-main · titre intérimaire des mi-moyens',t:'2027-01-31T05:15:00+01:00'},
-  {a:'Lance Gibson Jr.',b:'Michael Johnson',r:'Légers',t:'2027-01-31T04:40:00+01:00'},
-  {a:'Tanner Boser',b:'José Montanha',r:'Lourds',t:'2027-01-31T04:05:00+01:00'},
-  {a:'Marc-André Barriault',b:'Tresean Gore',r:'Moyens',t:'2027-01-31T03:30:00+01:00'},
-  {a:'Gable Steveson',b:'Terrance Chatman',r:'Lourds',t:'2027-01-31T02:30:00+01:00'},
-  {a:'Serhiy Sidey',b:'Louis Lee Scott',r:'Coqs',t:'2027-01-31T01:55:00+01:00'},
-  {a:'Cam Nelson',b:'Sean Clancy Jr.',r:'Mi-moyens',t:'2027-01-31T01:20:00+01:00'},
-  {a:'Julien Leblanc',b:'Vlasto Čepo',r:'Moyens',t:'2027-01-31T00:45:00+01:00'}]}
+/* Affiches publiées au 16 déc. 2026. Heures de Paris : estimations pour la démo (combat principal estimé, puis ~30 min par combat avant lui). */
+const RAW=[
+ {id:'pfl-lyon',sport:'MMA',name:'PFL Lyon',city:'Lyon',place:'LDLC Arena, Décines',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Carte principale vers 21:00, heure de Paris',main:'2026-12-19T23:30:00+01:00',f:[
+  ['Taylor Lapilus','Mitch McKee','Combat principal · premier titre PFL des coqs'],['Boris Atangana','Bryan Battle','Co-main'],['Abdoul Abdouraguimov','Andreeas Binder',''],['Oualy Tandia','Alex Lohoré',''],['Fabian Edwards','Ilian Bouafia',''],['Baris Adiguzel','Jack Cartwright',''],['Bafode Gassama','Coby Bradford',''],['Dean Garnett','Bryce Meredith',''],['Mauricio Partida','Jan Cieplowski',''],['Brandon Brachet','Adam Meskini',''],['Ciarán Clarke','Gocha Shainidze',''],['Zakaria Hamou','Amin Bouazza',''],['Lorenzo Parente','Stiven Shehu',''],['Mathilde Aschenbrenner','Miracle Chipito','']]},
+ {id:'ksw124',sport:'MMA',name:'KSW 124',city:'Gliwice',place:'PreZero Arena, Gliwice',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Gala en Pologne, même heure qu’en France',main:'2026-12-19T23:00:00+01:00',note:'Carte en cours de publication.',f:[
+  ['Paweł Pawlak','Piotr Kuberski','Combat principal · titre des moyens, champion contre champion']]},
+ {id:'cacace-ball',sport:'Boxe',name:'Cacace vs Ball',city:'Belfast',place:'Belfast',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Gala au Royaume-Uni',main:'2026-12-19T23:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Anthony Cacace','Nick Ball','Combat principal · titre WBA des super-plumes']]},
+ {id:'haney-paro',sport:'Boxe',name:'Haney vs Paro',city:'San Francisco',place:'San Francisco',date:'2026-12-19',day:'19 déc.',when:'Nuit du samedi 19 au dimanche 20 décembre',info:'Gala sur la côte ouest américaine : combat principal en toute fin de nuit',main:'2026-12-20T06:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Devin Haney','Liam Paro','Combat principal · titres WBO et IBF des welters']]},
+ {id:'paul-doumbe',sport:'Boxe',name:'Paul vs Doumbé',city:'Dubaï',place:'Coca-Cola Arena, Dubaï',date:'2026-12-24',day:'24 déc.',when:'Jeudi 24 décembre, en soirée',info:'Carte principale à 20:00, heure de Paris',main:'2026-12-24T22:45:00+01:00',note:'Sous-carte en cours de publication.',f:[
+  ['Jake Paul','Cédric Doumbé','Combat principal · lourds-légers, 8 rounds'],['Chantelle Cameron','Mikaela Mayer','Revanche · trois titres mondiaux']]},
+ {id:'okt100',sport:'MMA',name:'Oktagon 100',city:'Prague',place:'O2 Arena, Prague',date:'2026-12-29',day:'29 déc.',when:'Mardi 29 décembre, en soirée',info:'Carte principale vers 18:00, heure de Paris',main:'2026-12-29T22:30:00+01:00',note:'Les fans votent pour choisir le combat principal : l’ordre peut changer.',f:[
+  ['Krzysztof Jotko','Makhmud Muradov','Unification du titre des moyens'],['Josef Hála','Vladimír Lengál','Premier titre « Stand and Bang »'],['Ivan Buchinger','Gökhan Aksu','Titre intérimaire des légers'],['Karlos Vémola','Tomasz Narkun',''],['Will Fleury','Daniel Škvor',''],['Attila Végh','Luke Barnatt','Règles « Stand and Bang »'],['Marco Novák','Firas Daud',''],['Robin Chaloupka','Jan Holzer',''],['Marc Doussis','Paweł Biernat','']]},
+ {id:'rizin',sport:'MMA',name:'Super RIZIN 6',city:'Nagoya',place:'Vantelin Dome, Nagoya',date:'2026-12-31',day:'31 déc.',when:'Jeudi 31 décembre, de l’aube au début d’après-midi',info:'Premiers combats vers 06:00, heure de Paris (estimation)',main:'2026-12-31T13:00:00+01:00',f:[
+  ['Razhabali Shaydullaev','Kyoma Akimoto','Combat principal · titre des plumes'],['Luiz Gustavo','Mikuru Asakura','Légers'],['Saori Oshima','Natasha Kuziutina','Titre des super-atomes (F)'],['Tsuyoshi Sudario','Edopolo King','Finale du Grand Prix des lourds'],['Chihiro Suzuki','Ren Sugiyama',''],['Yutaro Muramoto','Erson Yamamoto','57 kg'],['Hiroya','Jo Hiramoto',''],['Hinotori','Tatsuki Shinotsuka',''],['Taichi Tomizawa','Ryo Kawabata',''],['Christian Akira Matsuo','Sora Kaneko','Finale du tournoi KOSHIEN']]},
+ {id:'serrano',sport:'Boxe',name:'Serrano vs Falzon',city:'San Juan',place:'Coliseo de Puerto Rico, San Juan',date:'2027-01-09',day:'9 janv.',when:'Nuit du samedi 9 au dimanche 10 janvier',info:'Dernier combat annoncé d’Amanda Serrano',main:'2027-01-10T04:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Amanda Serrano','Skye Falzon','Combat principal · titre WBO des plumes (F)']]},
+ {id:'dal',sport:'MMA',name:'UFC Dallas',city:'Dallas',place:'American Airlines Center, Dallas',date:'2027-01-16',day:'16 janv.',when:'Nuit du samedi 16 au dimanche 17 janvier',info:'Carte principale vers 02:00, heure de Paris',main:'2027-01-17T04:50:00+01:00',note:'Carte en cours de finalisation.',f:[
+  ['Yair Rodriguez','Steve Garcia','Combat principal · plumes'],['Daniel Rodriguez','Roberto Soldić','Co-main · mi-moyens'],['Geoff Neal','Chris Curtis','Mi-moyens'],['Ignacio Bahamondes','Chidi Njokuani','Mi-moyens'],['Sam Hughes','Karolina Kowalkiewicz','Pailles (F)'],['Ryan Spann','Louie Sutherland','Lourds'],['Magomed Zaynukov','Piero Guaylupo','Légers']]},
+ {id:'ao1',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 1',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-17',day:'17 janv.',when:'Nuit du samedi 16 au dimanche 17 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré. Chaque court enchaîne ses matchs : impossible de savoir à l’avance quand le tien commence.'},
+ {id:'ao2',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 2',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-18',day:'18 janv.',when:'Nuit du dimanche 17 au lundi 18 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré.'},
+ {id:'wtt',sport:'Ping-pong',name:'WTT Champions',sub:'Jour 1',city:'Asie',place:'Asie, ville à confirmer',date:'2027-01-19',day:'19 janv.',when:'Mardi 19 janvier, décalage horaire asiatique',info:'Horaires annoncés avec le tableau',tba:"Le tableau n'est pas encore tiré. Les matchs s'enchaînent sur chaque table : on suit le direct pour te réveiller au bon moment."},
+ {id:'vegas125',sport:'MMA',name:'UFC Vegas 125',city:'Las Vegas',place:'Meta Apex, Las Vegas',date:'2027-01-23',day:'23 janv.',when:'Nuit du samedi 23 au dimanche 24 janvier',info:'Carte principale vers 02:00, heure de Paris',main:'2027-01-24T04:40:00+01:00',f:[
+  ['Sean Brady','Gabriel Bonfim','Combat principal · mi-moyens'],['Pat Sabatini','Vinicius Oliveira','Plumes'],['Neil Magny','Daniil Donchenko',''],['Azamat Bekoev','Eric McConico',''],['Yadier del Valle','Ezra Elliot',''],['Trent Miller','Nick Klein',''],['Ramon Taveras','Roman Gabriel Puga',''],['Jamall Emmers','Ramiro Jimenez',''],['Ty Miller','Christopher Alvidrez',''],['Smilla Sundell','Melissa Mullins',''],['Anna Melisano','Marina Spasić','']]},
+ {id:'bkfc-cruise',sport:'Boxe',name:'BKFC Bruise Cruise',city:'Bahamas',place:'En mer, au large des Bahamas',date:'2027-01-23',day:'23 janv.',when:'Nuit du samedi 23 au dimanche 24 janvier',info:'Boxe à mains nues, premier gala diffusé depuis un bateau de croisière',main:'2027-01-24T04:00:00+01:00',note:'Sept combats annoncés, sous-carte pas encore détaillée.',f:[
+  ['Kai Stewart','Bryan Duran','Combat principal · titre des plumes, revanche']]},
+ {id:'336',sport:'MMA',name:'UFC 336',city:'Toronto',place:'Scotiabank Arena, Toronto',date:'2027-01-30',day:'30 janv.',when:'Nuit du samedi 30 au dimanche 31 janvier',info:'Carte principale vers 03:00, heure de Paris',main:'2027-01-31T05:55:00+01:00',f:[
+  ['Joshua Van','Manel Kape','Combat principal · titre des mouches'],['Carlos Prates','Michael Morales','Co-main · titre intérimaire des mi-moyens'],['Lance Gibson Jr.','Michael Johnson','Légers'],['Tanner Boser','José Montanha','Lourds'],['Marc-André Barriault','Tresean Gore','Moyens'],['Gable Steveson','Terrance Chatman','Lourds'],['Serhiy Sidey','Louis Lee Scott','Coqs'],['Cam Nelson','Sean Clancy Jr.','Mi-moyens'],['Julien Leblanc','Vlasto Čepo','Moyens']]},
+ {id:'sydney',sport:'MMA',name:'UFC Sydney',city:'Sydney',place:'Afterpay Arena, Sydney',date:'2027-02-06',day:'6 févr.',when:'Nuit du samedi 6 au dimanche 7 février',info:'Soirée qui démarre vers 22:00, heure de Paris',main:'2027-02-07T03:30:00+01:00',note:'Les finales de Road to UFC passent en préliminaires. Reste de la carte pas encore officialisé.',f:[
+  ['Quillan Salkilld','Benoît Saint-Denis','Combat principal · légers']]},
+ {id:'cleveland',sport:'MMA',name:'UFC Cleveland',city:'Cleveland',place:'Rocket Arena, Cleveland',date:'2027-02-13',day:'13 févr.',when:'Nuit du samedi 13 au dimanche 14 février',info:'Carte principale vers 02:00, heure de Paris (estimation)',main:'2027-02-14T04:40:00+01:00',note:'Carte en cours de finalisation.',f:[
+  ['Joe Pyfer','Bo Nickal','Combat principal'],['Cody Garbrandt','Carlos Vera','Co-main'],['Taner Trembley','Manolo Zecchini',''],['Mitch Raposo','Alex Perez',''],['Sean King III','Ollie Schmid',''],['Cezary Oleksiejczuk','Ryan Loder',''],['Jovan Leka','Thomas Petersen','']]},
+ {id:'337',sport:'MMA',name:'UFC 337',city:'Orlando',place:'Kia Center, Orlando',date:'2027-02-20',day:'20 févr.',when:'Nuit du samedi 20 au dimanche 21 février',info:'Carte principale vers 03:00, heure de Paris (estimation)',main:'2027-02-21T05:50:00+01:00',note:'Carte en cours de finalisation.',f:[
+  ['Sean Strickland','Nassourdine Imavov','Combat principal · titre des moyens, revanche'],['Jorge Masvidal','Mike Perry','Co-main · mi-moyens'],['Brunno Ferreira','Ryan Gandra',''],['Billy Quarantillo','Adam Livingston','']]},
+ {id:'km7',sport:'Boxe',name:'BKFC KnuckleMania VII',city:'Miami',place:'Kaseya Center, Miami',date:'2027-02-27',day:'27 févr.',when:'Nuit du samedi 27 au dimanche 28 février',info:'Boxe à mains nues, début vers 01:00, heure de Paris',main:'2027-02-28T04:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Leonardo Perdomo','Ben Rothwell','Combat principal · titre mondial']]}
 ];
+const EV=RAW.map(e=>({...e,items:(e.f||[]).map(([a,b,r],i)=>({a,b,r,t:new Date(new Date(e.main).getTime()-i*30*6e4).toISOString()}))}));
 const SPORTS=['Tout','MMA','Boxe','Tennis','Ping-pong'];
 const unit=e=>e.sport==='MMA'||e.sport==='Boxe'?['combat','combats']:['match','matchs'];
 const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'Toutes les cartes, tous les sports, sans engagement',p:'2,99 €'},{k:'year',n:"À l'année",d:'Soit 1,67 € par mois',p:'19,99 €'}];
@@ -315,23 +330,27 @@ $('#fCode').addEventListener('submit',e=>{e.preventDefault();if($('#otp').value.
 function renderNav(){const h=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('');$('#tabbar').innerHTML=h;$('.snav').innerHTML=h}
 function renderChips(){$('#chips').innerHTML=SPORTS.map((o,i)=>`<button data-sp="${i}" aria-pressed="${S.sp===i}">${o}</button>`).join('')}
 const evCount=ev=>ev.items.filter((_,i)=>S.on.has(ev.id+':'+i)).length;
+const MON=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+function subLine(e){const n=e.items.length;if(!n)return `${e.sport} · ${e.sub}`;const c=`${n} ${unit(e)[n>1?1:0]}`;return e.sport==='Boxe'?`${e.city} · ${c}`:`${vs(e.items[0])} · ${c}`}
 function renderList(){
  const list=EV.filter(e=>S.sp===0||e.sport===SPORTS[S.sp]).sort((a,b)=>a.date.localeCompare(b.date));
  $('#freeBanner').hidden=!!(S.free||S.plan);
- $('#evList').innerHTML=list.length?`<div class="grp">${list.map(e=>{const n=evCount(e),has=e.items.length;
-   return `<button class="row" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}><span class="tx"><span class="t1">${esc(has?vs(e.items[0]):e.name)}</span><span class="t2">${esc(has?`${e.name} · ${e.items.length} ${unit(e)[1]}`:`${e.sport} · ${e.sub}`)}</span></span><span class="tr">${esc(e.day)}${n?`<b>${n} réveil${n>1?'s':''}</b>`:S.watch.has(e.id)?'<b>suivi</b>':''}</span>${CHEV}</button>`}).join('')}</div><p class="foot">Affiches réelles. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.</p>`
-  :`<div class="empty"><b>Aucune affiche ${esc(SPORTS[S.sp])} pour l'instant</b>Elle apparaîtra ici dès qu'elle sera annoncée.</div>`;
+ if(!list.length){$('#evList').innerHTML=`<div class="empty"><b>Aucune affiche ${esc(SPORTS[S.sp])} pour l'instant</b>Elle apparaîtra ici dès qu'elle sera annoncée.</div>`;return}
+ const g={};list.forEach(e=>(g[e.date.slice(0,7)]=g[e.date.slice(0,7)]||[]).push(e));
+ $('#evList').innerHTML=Object.entries(g).map(([m,l])=>`<p class="hd">${cap(MON.format(new Date(m+'-01T00:00:00Z')))}</p><div class="grp">${l.map(e=>{const n=evCount(e);
+   return `<button class="row" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}><span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${n?`<b>${n} réveil${n>1?'s':''}</b>`:S.watch.has(e.id)?'<b>suivi</b>':''}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.</p>`;
 }
 function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant</span>${CHEV}</button></div>`}
 function renderDet(){
  const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
- $('#nbT').textContent=e.items.length?e.name:`${e.name} · ${e.sub}`;
- let h=`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.items.length?'':esc(e.sub)+'<br>'}${esc(e.place)}<br>${esc(e.night)}<br>${esc(e.info)}</p>${wakeRow()}`;
+ $('#nbT').textContent=e.sub?`${e.name} · ${e.sub}`:e.name;
+ let h=`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.items.length?'':esc(e.sub)+'<br>'}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>${wakeRow()}`;
  if(!e.items.length){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Pas encore publié</b>${esc(e.tba)}</p><div class="row"><span class="tx"><span class="t1">Me prévenir à sa sortie</span><span class="t2">Une notification dès que les ${uN} sont connus</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir à la sortie du programme"></button></div></div>`;
  }else{
   h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).sort((x,y)=>new Date(y.f.t)-new Date(x.f.t)).map(({f,i})=>{const k=e.id+':'+i,on=S.on.has(k);
-   return `<div class="row"><span class="tx"><span class="t1">${esc(f.a)} vs ${esc(f.b)}</span><span class="t2">${esc(f.r)}</span></span><span class="tr num">${on?`<b>${modeWord()} ${hm(callAt(f))}</b>`:''}≈ ${hm(new Date(f.t))}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
+   return `<div class="row"><span class="tx"><span class="t1">${esc(f.a)} vs ${esc(f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${hm(callAt(f))}</b>`:''}≈ ${hm(new Date(f.t))}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
   <p class="foot">0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.${e.note?' '+esc(e.note):''}</p>`;
  }
  $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');
