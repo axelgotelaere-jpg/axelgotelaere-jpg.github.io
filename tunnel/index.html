@@ -229,6 +229,7 @@ a.row{color:inherit;text-decoration:none}
   </div>
 </div>
 
+<script src="config.js"></script>
 <script>
 {
 /* ---------- Données : affiches réelles. Heures de Paris estimées pour la démo. ---------- */
@@ -270,7 +271,14 @@ const RAW=[
  {id:'km7',sport:'Boxe',name:'BKFC KnuckleMania VII',city:'Miami',place:'Kaseya Center, Miami',date:'2027-02-27',day:'27 févr.',when:'Nuit du samedi 27 au dimanche 28 février',info:'Boxe à mains nues, début vers 01:00, heure de Paris',main:'2027-02-28T04:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
   ['Leonardo Perdomo','Ben Rothwell','Combat principal · titre mondial']]}
 ];
-const EV=RAW.map(e=>({...e,items:(e.f||[]).map(([a,b,r],i)=>({a,b,r,t:new Date(new Date(e.main).getTime()-i*30*6e4).toISOString()}))}));
+let EV=RAW.map(e=>({...e,items:(e.f||[]).map(([a,b,r],i)=>({k:e.id+':'+i,a,b,r,t:new Date(new Date(e.main).getTime()-i*30*6e4).toISOString()}))}));
+let IDX=new Map();
+function reindex(){IDX=new Map();EV.forEach(ev=>ev.items.forEach((f,i)=>IDX.set(f.k,{ev,f,i})))}
+reindex();
+/* Mode réel : actif si config.js contient l'URL Supabase. Sinon, démo. */
+const CFG=window.TUNNEL_CONFIG||{};
+const REAL=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let SB=null;
 const SPORTS=['Tout','MMA','Boxe','Tennis','Ping-pong'];
 const unit=e=>e.sport==='MMA'||e.sport==='Boxe'?['combat','combats']:['match','matchs'];
 const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'Toutes les cartes, tous les sports, sans engagement',p:'2,99 €'},{k:'year',n:"À l'année",d:'Soit 1,67 € par mois',p:'19,99 €'}];
@@ -292,8 +300,9 @@ const ICON={
 const TABS=[['aff','Affiches'],['rev','Mes réveils'],['cpt','Compte']];
 
 const S={tel:'',sp:0,ev:null,on:new Set(),watch:new Set(),mins:10,mode:'call',free:null,plan:null,tab:'aff',pending:null};
-const itemOf=key=>{const[e,i]=key.split(':');const ev=EV.find(x=>x.id===e);return{ev,f:ev.items[+i],i:+i}};
-const callAt=f=>new Date(new Date(f.t).getTime()-S.mins*6e4);
+const itemOf=key=>IDX.get(key);
+const callAt=f=>f&&f.t?new Date(new Date(f.t).getTime()-S.mins*6e4):null;
+const tm=d=>d?hm(d):'--:--';
 const modeWord=()=>S.mode==='call'?'Appel':'Notif';
 const evById=id=>EV.find(x=>x.id===id);
 
@@ -317,19 +326,26 @@ const okPhone=v=>/^[1-9]\d{8}$/.test(digits(v));
 const pretty=v=>('0'+digits(v)).replace(/(\d{2})(?=\d)/g,'$1 ');
 $('#phone').addEventListener('input',e=>{const ok=okPhone(e.target.value);$('#bSend').disabled=!ok;$('#phErr').hidden=ok||digits(e.target.value).length<9;});
 let resendT=0;
-$('#fLogin').addEventListener('submit',e=>{e.preventDefault();if(!okPhone($('#phone').value))return;S.tel=pretty($('#phone').value);
+const e164=v=>'+33'+digits(v);
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();if(!okPhone($('#phone').value))return;S.tel=pretty($('#phone').value);S.e164=e164($('#phone').value);
  const b=$('#bSend');b.innerHTML='<span class="spin"></span>';b.disabled=true;
+ if(REAL){const{error}=await SB.auth.signInWithOtp({phone:S.e164});if(error){b.textContent='Recevoir le code';b.disabled=false;$('#phErr').textContent='Envoi impossible pour le moment. Réessaie dans une minute.';$('#phErr').hidden=false;return}}
  setTimeout(()=>{b.textContent='Recevoir le code';b.disabled=false;$('#vLogin').hidden=true;$('#vCode').hidden=false;$('#sentTo').textContent=`Envoyé au ${S.tel}.`;$('#otp').value='';$('#bVerify').disabled=true;$('#otp').focus();startResend();},600);});
 function startResend(){let n=30;const b=$('#bResend');b.disabled=true;clearInterval(resendT);resendT=setInterval(()=>{n--;b.textContent=n>0?`Renvoyer le code dans ${n} s`:'Renvoyer le code';if(n<=0){b.disabled=false;clearInterval(resendT)}},1000)}
-$('#bResend').addEventListener('click',()=>{toast('Nouveau code envoyé');startResend()});
+$('#bResend').addEventListener('click',async()=>{if(REAL){const{error}=await SB.auth.signInWithOtp({phone:S.e164});if(error){toast('Envoi impossible, réessaie');return}}toast('Nouveau code envoyé');startResend()});
 $('#bEdit').addEventListener('click',()=>{$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').focus()});
 $('#otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('#bVerify').disabled=e.target.value.length<6;if(e.target.value.length===6)$('#fCode').requestSubmit()});
-$('#fCode').addEventListener('submit',e=>{e.preventDefault();if($('#otp').value.length<6)return;clearInterval(resendT);$('#vCode').hidden=true;$('#vApp').hidden=false;S.ev=S.ev||EV[0].id;renderAll();if(desk())renderDet();});
+function showApp(){$('#vLogin').hidden=true;$('#vCode').hidden=true;$('#vApp').hidden=false;S.ev=S.ev||(EV[0]&&EV[0].id);renderAll();if(desk())renderDet()}
+$('#fCode').addEventListener('submit',async e=>{e.preventDefault();if($('#otp').value.length<6)return;
+ if(REAL){const b=$('#bVerify');b.disabled=true;const{error}=await SB.auth.verifyOtp({phone:S.e164,token:$('#otp').value,type:'sms'});
+  if(error){b.disabled=false;$('#otp').value='';toast('Code incorrect ou expiré');return}
+  clearInterval(resendT);await loadReal();showApp();startRefresh();return}
+ clearInterval(resendT);showApp();});
 
 /* ---------- App ---------- */
 function renderNav(){const h=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('');$('#tabbar').innerHTML=h;$('.snav').innerHTML=h}
 function renderChips(){$('#chips').innerHTML=SPORTS.map((o,i)=>`<button data-sp="${i}" aria-pressed="${S.sp===i}">${o}</button>`).join('')}
-const evCount=ev=>ev.items.filter((_,i)=>S.on.has(ev.id+':'+i)).length;
+const evCount=ev=>ev.items.filter(f=>S.on.has(f.k)).length;
 const MON=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function subLine(e){const n=e.items.length;if(!n)return `${e.sport} · ${e.sub}`;const c=`${n} ${unit(e)[n>1?1:0]}`;return e.sport==='Boxe'?`${e.city} · ${c}`:`${vs(e.items[0])} · ${c}`}
@@ -349,17 +365,17 @@ function renderDet(){
  if(!e.items.length){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Pas encore publié</b>${esc(e.tba)}</p><div class="row"><span class="tx"><span class="t1">Me prévenir à sa sortie</span><span class="t2">Une notification dès que les ${uN} sont connus</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir à la sortie du programme"></button></div></div>`;
  }else{
-  h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).sort((x,y)=>new Date(y.f.t)-new Date(x.f.t)).map(({f,i})=>{const k=e.id+':'+i,on=S.on.has(k);
-   return `<div class="row"><span class="tx"><span class="t1">${esc(f.a)} vs ${esc(f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${hm(callAt(f))}</b>`:''}≈ ${hm(new Date(f.t))}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
+  h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).map(({f,i})=>{const k=f.k,on=S.on.has(k);
+   return `<div class="row"><span class="tx"><span class="t1">${esc(f.a)} vs ${esc(f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${tm(callAt(f))}</b>`:''}${f.t?'≈ '+hm(new Date(f.t)):'Heure à venir'}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
   <p class="foot">0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.${e.note?' '+esc(e.note):''}</p>`;
  }
  $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');
 }
 function renderRev(){
- const keys=[...S.on].map(itemOf).sort((a,b)=>new Date(a.f.t)-new Date(b.f.t));
+ const keys=[...S.on].map(itemOf).filter(Boolean).sort((a,b)=>new Date(a.f.t||8.64e15)-new Date(b.f.t||8.64e15));
  if(!keys.length){$('#revList').innerHTML=`<div class="empty"><b>Aucun réveil pour l'instant</b>Va dans Affiches et active le combat ou le match que tu ne veux pas rater.</div>`;return}
  const by={};keys.forEach(x=>(by[x.ev.id]=by[x.ev.id]||{ev:x.ev,l:[]}).l.push(x));
- $('#revList').innerHTML=Object.values(by).map(g=>`<p class="hd">${esc(g.ev.name)} · ${esc(g.ev.day)}</p><div class="grp">${g.l.map(({ev,f,i})=>`<div class="row"><span class="tx"><span class="t1">${esc(vs(f))}</span><span class="t2">Début ≈ <span class="num">${hm(new Date(f.t))}</span></span></span><span class="tr num"><b style="font-size:17px">${hm(callAt(f))}</b>${S.mode==='call'?'appel':'notif'}</span><button class="sw" role="switch" aria-checked="true" data-k="${ev.id}:${i}" aria-label="Désactiver ce réveil"></button></div>`).join('')}</div>`).join('')+`<p class="foot">${S.mode==='call'?"Enregistre le numéro de Tunnel en favori : en mode Concentration, l'iPhone laisse passer les appels des favoris. Le mode silencieux, lui, coupe la sonnerie.":"Les notifications restent muettes en mode silencieux. Pour être sûr de te réveiller, choisis plutôt l'appel."}</p>`;
+ $('#revList').innerHTML=Object.values(by).map(g=>`<p class="hd">${esc(g.ev.name)} · ${esc(g.ev.day)}</p><div class="grp">${g.l.map(({ev,f,i})=>`<div class="row"><span class="tx"><span class="t1">${esc(vs(f))}</span><span class="t2">${f.t?`Début ≈ <span class="num">${hm(new Date(f.t))}</span>`:'Heure à venir'}</span></span><span class="tr num"><b style="font-size:17px">${tm(callAt(f))}</b>${S.mode==='call'?'appel':'notif'}</span><button class="sw" role="switch" aria-checked="true" data-k="${f.k}" aria-label="Désactiver ce réveil"></button></div>`).join('')}</div>`).join('')+`<p class="foot">${S.mode==='call'?"Enregistre le numéro de Tunnel en favori : en mode Concentration, l'iPhone laisse passer les appels des favoris. Le mode silencieux, lui, coupe la sonnerie.":"Les notifications restent muettes en mode silencieux. Pour être sûr de te réveiller, choisis plutôt l'appel."}</p>`;
 }
 function planLabel(){if(S.plan){const p=PLANS.find(x=>x.k===S.plan);return p.n+' · '+p.p}return S.free?'Nuit offerte utilisée':'Première nuit offerte'}
 function renderCpt(){
@@ -417,29 +433,30 @@ function fillSheet(kind){
   <div class="grp">${PLANS.map(p=>`<button class="row" role="radio" aria-checked="${payPlan===p.k}" data-plan="${p.k}"><span class="ck"></span><span class="tx"><span class="t1">${p.n}</span><span class="t2">${p.k==='one'?`Tous les ${uN} de ${esc(pe.name)}${pe.items.length?'':', '+esc(pe.sub)}`:p.d}</span></span><span class="pp num">${p.p}</span></button>`).join('')}</div>
   <div class="ph">Bouton Apple Pay / Google Pay (Stripe Express Checkout)</div>
   <label class="chk"><input type="checkbox" id="ok2"><span>J'accepte les <a href="#cgv">conditions de vente</a> et je demande que le service démarre tout de suite&nbsp;: une fois le réveil passé, il n'y a plus de délai de rétractation.</span></label>
-  <button class="btn" id="bPay" disabled>Payer ${PLANS.find(p=>p.k===payPlan).p}</button><p class="fine">Maquette&nbsp;: aucun paiement n'est encaissé.</p>`;
+  <button class="btn" id="bPay" disabled>${REAL?'Paiement bientôt disponible':'Payer '+PLANS.find(p=>p.k===payPlan).p}</button><p class="fine">${REAL?'Bêta&nbsp;: le paiement en ligne ouvre au lancement.':'Maquette&nbsp;: aucun paiement n\'est encaissé.'}</p>`;
 }
 sheet.addEventListener('click',e=>{
- const md=e.target.closest('[data-mode]');if(md){S.mode=md.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x===md));renderAll();return}
- const m=e.target.closest('[data-m]');if(m){S.mins=+m.dataset.m;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===m));renderAll();return}
+ const md=e.target.closest('[data-mode]');if(md){const prev=S.mode;S.mode=md.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x===md));renderAll();if(REAL)savePrefs(prev);return}
+ const m=e.target.closest('[data-m]');if(m){S.mins=+m.dataset.m;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===m));renderAll();if(REAL)savePrefs(S.mode);return}
  const p=e.target.closest('[data-plan]');if(p){payPlan=p.dataset.plan;$$('[data-plan]').forEach(x=>x.setAttribute('aria-checked',x===p));$('#bPay').textContent='Payer '+PLANS.find(x=>x.k===payPlan).p;return}
  if(e.target.closest('[data-close]'))closeSheet();
- if(e.target.closest('#bPay')){const b=$('#bPay');b.disabled=true;b.innerHTML='<span class="spin"></span>';setTimeout(()=>{const k=S.pending;S.pending=null;
+ if(e.target.closest('#bPay')){if(REAL){toast('Paiement en ligne bientôt disponible');return}const b=$('#bPay');b.disabled=true;b.innerHTML='<span class="spin"></span>';setTimeout(()=>{const k=S.pending;S.pending=null;
    if(payPlan==='one'&&k){S.paid=S.paid||new Set();S.paid.add(itemOf(k).ev.id)}else if(payPlan!=='one')S.plan=payPlan;
-   if(k)S.on.add(k);closeSheet();renderAll();toast(k?`Carte débloquée · ${modeWord().toLowerCase()} à ${hm(callAt(itemOf(k).f))}`:'Formule activée')},1000)}
+   if(k)S.on.add(k);closeSheet();renderAll();toast(k?`Carte débloquée · ${modeWord().toLowerCase()} à ${tm(callAt(itemOf(k).f))}`:'Formule activée')},1000)}
 });
-sheet.addEventListener('change',e=>{if(e.target.id==='ok2')$('#bPay').disabled=!e.target.checked});
+sheet.addEventListener('change',e=>{if(e.target.id==='ok2')$('#bPay').disabled=REAL||!e.target.checked});
 
 /* ---------- Actions ---------- */
 let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function unlocked(evId){return S.plan||(S.paid&&S.paid.has(evId))}
 function toggle(k,btn){
+ if(REAL)return toggleReal(k,btn);
  if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');setTimeout(renderAll,180);toast('Réveil retiré');return}
  const {ev,f}=itemOf(k);
  if(!unlocked(ev.id)){if(!S.free)S.free=ev.id;else if(S.free!==ev.id){S.pending=k;payPlan='one';openSheet('pay');return}}
  S.on.add(k);btn&&btn.setAttribute('aria-checked','true');
  if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
- setTimeout(renderAll,180);toast(`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${hm(callAt(f))}`);
+ setTimeout(renderAll,180);toast(`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${tm(callAt(f))}`);
 }
 document.addEventListener('click',e=>{
  const t=e.target;
@@ -456,7 +473,82 @@ document.addEventListener('click',e=>{
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('.sw'))r.classList.add('press')});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,()=>$$('.row.press').forEach(r=>r.classList.remove('press')),true));
 
-function reset(){Object.assign(S,{tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
+function reset(){if(REAL&&SB){SB.auth.signOut();clearInterval(refreshT)}Object.assign(S,{tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
+
+/* ================= Mode réel (Supabase) ================= */
+let refreshT=0;
+const PARIS_D=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
+const DAY=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',day:'numeric',month:'short'});
+const LONG=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'});
+const WD=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric'});
+const H24=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',hour12:false});
+function evName(e){const pre=String(e.title||'').split(':')[0].trim();return /fight night/i.test(pre)&&e.city?`${e.org.toUpperCase()} ${e.city}`:pre||e.title}
+function toEv(e,fs){
+ const items=fs.filter(f=>f.event_id===e.id).sort((a,b)=>b.run_order-a.run_order).map(f=>({k:f.id,a:f.fighter_a,b:f.fighter_b,
+   r:[f.is_main?'Combat principal':'',f.is_title?'titre':'',f.weight_class||''].filter(Boolean).join(' · '),t:f.eta||null}));
+ const st=e.starts_at?new Date(e.starts_at):null,last=items[0]&&items[0].t?new Date(items[0].t):st;
+ const night=st&&last&&PARIS_D.format(last)!==PARIS_D.format(st)&&+H24.format(last)<12;
+ const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ return{id:e.id,sport:e.sport||'MMA',name:evName(e),city:e.city||'',place:[e.venue,e.city].filter(Boolean).join(', ')||'Lieu à venir',
+  date:st?PARIS_D.format(st):'9999-12-31',day:st?DAY.format(st):'',
+  when:st?(night?`Nuit du ${WD.format(st)} au ${LONG.format(last)}`:`${cap1(LONG.format(st))}, en soirée`):'Date à venir',
+  info:e.main_card_at?`Carte principale vers ${hm(new Date(e.main_card_at))}, heure de Paris`:st?`Début vers ${hm(st)}, heure de Paris`:'Horaire à venir',
+  note:e.mode==='fallback'?'Direct indisponible : appel à l’heure estimée.':'',items};
+}
+async function loadReal(){
+ const since=new Date(Date.now()-10*3600e3).toISOString();
+ const{data:evs,error}=await SB.from('events').select('id,org,sport,title,city,venue,starts_at,main_card_at,status,mode').not('status','in','(completed,cancelled)').gte('starts_at',since).order('starts_at').limit(60);
+ if(error){toast('Connexion au serveur impossible');return}
+ const ids=(evs||[]).map(e=>e.id);
+ const{data:fs}=ids.length?await SB.from('fights').select('id,event_id,run_order,fighter_a,fighter_b,weight_class,is_title,is_main,status,eta').in('event_id',ids).neq('status','cancelled'):{data:[]};
+ const{data:al}=await SB.from('alarms').select('fight_id,status').in('status',['pending','retry','sending']);
+ const{data:pr}=await SB.from('profiles').select('phone,default_minutes,default_mode,plan,plan_until,free_event_id').maybeSingle();
+ EV=(evs||[]).map(e=>toEv(e,fs||[]));reindex();
+ S.on=new Set((al||[]).map(a=>a.fight_id));
+ if(pr){S.mins=pr.default_minutes;S.mode=pr.default_mode;S.free=pr.free_event_id;
+  S.plan=pr.plan&&(pr.plan==='beta'||!pr.plan_until||new Date(pr.plan_until)>new Date())?pr.plan:null;
+  if(pr.phone&&!S.tel)S.tel=pretty(pr.phone)}
+ if(S.ev&&!EV.some(e=>e.id===S.ev))S.ev=EV[0]&&EV[0].id;
+ if(!$('#vApp').hidden)renderAll();
+}
+function startRefresh(){clearInterval(refreshT);refreshT=setInterval(()=>{if(document.visibilityState==='visible')loadReal()},60000)}
+async function toggleReal(k,btn){
+ const on=S.on.has(k);btn&&btn.setAttribute('aria-checked',String(!on));
+ if(on){const{error}=await SB.rpc('cancel_alarm',{p_fight:k});if(error){btn&&btn.setAttribute('aria-checked','true');toast('Erreur, réessaie');return}
+  S.on.delete(k);setTimeout(renderAll,180);toast('Réveil retiré');return}
+ const{data,error}=await SB.rpc('book_alarm',{p_fight:k});
+ if(error||!data){btn&&btn.setAttribute('aria-checked','false');toast('Erreur, réessaie');return}
+ if(!data.ok){btn&&btn.setAttribute('aria-checked','false');
+  if(data.reason==='payment_required'){S.free=data.free_event;S.pending=k;payPlan='one';openSheet('pay')}
+  else toast(data.reason==='fight_over'?'Ce combat est déjà passé':'Impossible pour ce combat');return}
+ const it=itemOf(k);if(!S.free&&!S.plan&&it)S.free=it.ev.id;
+ S.on.add(k);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+ setTimeout(renderAll,180);
+ toast(data.call_at?`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${hm(new Date(data.call_at))}`:'Réveil enregistré : l’heure suivra l’horaire');
+}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function enablePush(){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!CFG.vapidPublic){
+   toast(/iPhone|iPad/.test(navigator.userAgent)?'Sur iPhone : ajoute Tunnel à l’écran d’accueil, puis réessaie':'Notifications indisponibles ici : on t’appellera');return false}
+  if(await Notification.requestPermission()!=='granted'){toast('Notifications refusées : on t’appellera');return false}
+  const reg=await navigator.serviceWorker.register('sw.js');
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapidPublic)});
+  const{error}=await SB.rpc('save_push',{p_sub:sub.toJSON()});return !error;
+ }catch(_){toast('Notifications impossibles : on t’appellera');return false}
+}
+async function savePrefs(prevMode){
+ if(S.mode==='notif'&&prevMode!=='notif'&&!(await enablePush())){S.mode='call';$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x.dataset.mode==='call'));renderAll()}
+ const{error}=await SB.rpc('set_prefs',{p_minutes:S.mins,p_mode:S.mode});if(error)toast('Réglage non enregistré, réessaie');else loadReal();
+}
+function loadScript(src){return new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)})}
+if(REAL){
+ loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js').then(async()=>{
+  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  const{data}=await SB.auth.getSession();
+  if(data&&data.session){S.e164=data.session.user.phone?'+'+String(data.session.user.phone).replace(/^\+/,''):'';await loadReal();showApp();startRefresh()}
+ }).catch(()=>toast('Chargement impossible : vérifie ta connexion'));
+}
 if(/[?&]demo/.test(location.search))$('#tw').hidden=false;
 $('#twb').addEventListener('click',()=>{const on=$('#tw').classList.toggle('on');$('#twb').setAttribute('aria-expanded',on)});
 $('#tw').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;const k=b.dataset.tw;
