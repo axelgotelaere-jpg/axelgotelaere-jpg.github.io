@@ -6,4 +6,5 @@ window.TUNNEL_CONFIG = {
   supabaseKey: '',      // clé « publishable » (ou « anon ») du projet Supabase
   vapidPublic: '',      // clé publique VAPID pour les notifications
   functionsUrl: '',     // ex. https://abcd1234.supabase.co/functions/v1 (page ops)
+  callerId: '',         // numéro qui appelle (le même que TWILIO_FROM), ex. '+1 415 555 0100' : affiché pour l'enregistrer en contact
 };

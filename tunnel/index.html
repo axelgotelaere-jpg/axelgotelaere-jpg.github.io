@@ -46,6 +46,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .auth .err{margin-top:10px;font-size:15px;color:var(--red)}
 .auth .btn{margin-top:16px}
 .auth .note{margin-top:20px;font-size:15px;color:var(--mute);line-height:1.45}
+.auth .note .lnch{display:block;margin-bottom:6px;color:var(--ink);font-weight:600}
 .auth .link{margin-top:14px;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .auth .link[disabled]{color:var(--mute);text-decoration:none;cursor:default}
 .legal{margin-top:40px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
@@ -60,7 +61,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <label class="tel"><span>+33</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></label>
     <p class="err" id="phErr" hidden>Il manque des chiffres. Exemple&nbsp;: 6 12 34 56 78.</p>
     <button class="btn" id="bSend" disabled>Recevoir le code</button>
-    <p class="note">Pas de mot de passe. Première nuit offerte, ensuite 0,99&nbsp;€ la carte du jour, 2,99&nbsp;€ par mois ou 19,99&nbsp;€ par an.</p>
+    <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé offert à tout le monde le 24&nbsp;décembre.</b> Ensuite, ta première nuit est offerte sans carte bancaire, puis 0,99&nbsp;€ la carte du jour ou 2,99&nbsp;€ par mois.</p>
     <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
   </form>
 </main>
@@ -108,6 +109,14 @@ a.row{color:inherit;text-decoration:none}
 .sw:active::after{width:32px}.sw[aria-checked=true]:active::after{transform:translateX(15px)}
 .banner{display:flex;gap:12px;align-items:center;margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--row);font-size:15px;line-height:1.35}
 .banner i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.banner>span{flex:1}
+.banner.lb{width:100%;text-align:left;background:linear-gradient(90deg,rgba(255,75,62,.16),var(--row) 70%);transition:transform .1s}
+.banner.lb:active{transform:scale(.98)}
+.banner.lb b{color:var(--red)}
+.banner .mini{flex:none;min-height:34px;padding:0 14px;border-radius:999px;background:var(--red);color:var(--bg);font-weight:600;font-size:15px}
+.row.soon .t1,.row.soon .t2{opacity:.45}
+.row .tr .tg{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.row .tr .tg.of{color:var(--red)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + var(--bot));background:rgba(14,18,32,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-top:1px solid var(--sep)}
 .tabbar button,.side nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:50px;justify-content:center;font-size:11px;font-weight:500;color:var(--mute);letter-spacing:0}
 .tabbar svg,.side svg{width:26px;height:26px}
@@ -124,7 +133,9 @@ a.row{color:inherit;text-decoration:none}
     <div class="lst">
       <h1 class="big">Affiches</h1>
       <div class="chips" id="chips"></div>
-      <div id="freeBanner" class="banner"><i></i><span>Ta première nuit est offerte. Active un combat ou un match pour l'utiliser.</span></div>
+      <button id="launchBanner" class="banner lb" hidden><i></i><span id="lbTx"></span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="notifBanner" class="banner" hidden><i></i><span>Les notifications ne sont pas encore activées sur ce téléphone.</span><button class="mini" id="bPush">Activer</button></div>
+      <div id="freeBanner" class="banner"><i></i><span>Ta première nuit est offerte, sans carte bancaire. Active un combat pour l'utiliser.</span></div>
       <div id="evList"></div>
     </div>
 <style>
@@ -188,7 +199,17 @@ a.row{color:inherit;text-decoration:none}
 .sheet h2{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;padding-top:4px}
 .sheet .sub{margin-top:8px;color:var(--mute);font-size:15px;line-height:1.45}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:20px;padding:3px;border-radius:12px;background:var(--bg)}
-.seg button{min-height:44px;border-radius:9px;font-weight:600;font-size:17px;transition:background .15s}
+.seg button{min-height:50px;border-radius:9px;font-weight:600;font-size:17px;line-height:1.1;transition:background .15s}
+.seg small{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.seg button[aria-pressed=true] small{color:var(--red)}
+.tuto{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--bg);font-size:15px;line-height:1.45}
+.tuto b{display:block;font-size:16px;margin-bottom:6px}
+.tuto ol{margin:0;padding-left:20px;color:var(--mute)}
+.tuto li+li{margin-top:4px}
+.tuto li strong{color:var(--ink);font-weight:600}
+.tuto .ic{display:inline-block;width:16px;height:16px;vertical-align:-3px}
+.tuto p{margin-top:8px;color:var(--mute);font-size:14px}
+.tuto a,.tuto button.lk{color:var(--red);font-weight:600;text-decoration:none}
 .seg button[aria-pressed=true]{background:var(--row2);color:var(--red)}
 .sheet .grp{background:var(--bg);margin-top:20px}
 .sheet .row .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(242,239,233,.3)}
@@ -225,6 +246,7 @@ a.row{color:inherit;text-decoration:none}
   <div class="pn"><strong>Tweaks</strong>
     <button data-tw="used">Simuler : nuit offerte déjà prise</button>
     <button data-tw="sub">Simuler : abonné au mois</button>
+    <button data-tw="ios">Simuler : iPhone hors écran d’accueil</button>
     <button data-tw="reset">Repartir de la connexion</button>
   </div>
 </div>
@@ -239,23 +261,23 @@ const RAW=[
   ['Taylor Lapilus','Mitch McKee','Combat principal · premier titre PFL des coqs'],['Boris Atangana','Bryan Battle','Co-main'],['Abdoul Abdouraguimov','Andreeas Binder',''],['Oualy Tandia','Alex Lohoré',''],['Fabian Edwards','Ilian Bouafia',''],['Baris Adiguzel','Jack Cartwright',''],['Bafode Gassama','Coby Bradford',''],['Dean Garnett','Bryce Meredith',''],['Mauricio Partida','Jan Cieplowski',''],['Brandon Brachet','Adam Meskini',''],['Ciarán Clarke','Gocha Shainidze',''],['Zakaria Hamou','Amin Bouazza',''],['Lorenzo Parente','Stiven Shehu',''],['Mathilde Aschenbrenner','Miracle Chipito','']]},
  {id:'ksw124',sport:'MMA',name:'KSW 124',city:'Gliwice',place:'PreZero Arena, Gliwice',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Gala en Pologne, même heure qu’en France',main:'2026-12-19T23:00:00+01:00',note:'Carte en cours de publication.',f:[
   ['Paweł Pawlak','Piotr Kuberski','Combat principal · titre des moyens, champion contre champion']]},
- {id:'cacace-ball',sport:'Boxe',name:'Cacace vs Ball',city:'Belfast',place:'Belfast',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Gala au Royaume-Uni',main:'2026-12-19T23:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+ {id:'cacace-ball',soon:1,sport:'Boxe',name:'Cacace vs Ball',city:'Belfast',place:'Belfast',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Gala au Royaume-Uni',main:'2026-12-19T23:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
   ['Anthony Cacace','Nick Ball','Combat principal · titre WBA des super-plumes']]},
- {id:'haney-paro',sport:'Boxe',name:'Haney vs Paro',city:'San Francisco',place:'San Francisco',date:'2026-12-19',day:'19 déc.',when:'Nuit du samedi 19 au dimanche 20 décembre',info:'Gala sur la côte ouest américaine : combat principal en toute fin de nuit',main:'2026-12-20T06:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+ {id:'haney-paro',soon:1,sport:'Boxe',name:'Haney vs Paro',city:'San Francisco',place:'San Francisco',date:'2026-12-19',day:'19 déc.',when:'Nuit du samedi 19 au dimanche 20 décembre',info:'Gala sur la côte ouest américaine : combat principal en toute fin de nuit',main:'2026-12-20T06:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
   ['Devin Haney','Liam Paro','Combat principal · titres WBO et IBF des welters']]},
- {id:'paul-doumbe',sport:'Boxe',name:'Paul vs Doumbé',city:'Dubaï',place:'Coca-Cola Arena, Dubaï',date:'2026-12-24',day:'24 déc.',when:'Jeudi 24 décembre, en soirée',info:'Carte principale à 20:00, heure de Paris',main:'2026-12-24T22:45:00+01:00',note:'Sous-carte en cours de publication.',f:[
+ {id:'paul-doumbe',launch:1,sport:'Boxe',name:'Paul vs Doumbé',city:'Dubaï',place:'Coca-Cola Arena, Dubaï',date:'2026-12-24',day:'24 déc.',when:'Jeudi 24 décembre, en soirée',info:'Carte principale à 20:00, heure de Paris',main:'2026-12-24T22:45:00+01:00',note:'Sous-carte en cours de publication.',f:[
   ['Jake Paul','Cédric Doumbé','Combat principal · lourds-légers, 8 rounds'],['Chantelle Cameron','Mikaela Mayer','Revanche · trois titres mondiaux']]},
  {id:'okt100',sport:'MMA',name:'Oktagon 100',city:'Prague',place:'O2 Arena, Prague',date:'2026-12-29',day:'29 déc.',when:'Mardi 29 décembre, en soirée',info:'Carte principale vers 18:00, heure de Paris',main:'2026-12-29T22:30:00+01:00',note:'Les fans votent pour choisir le combat principal : l’ordre peut changer.',f:[
   ['Krzysztof Jotko','Makhmud Muradov','Unification du titre des moyens'],['Josef Hála','Vladimír Lengál','Premier titre « Stand and Bang »'],['Ivan Buchinger','Gökhan Aksu','Titre intérimaire des légers'],['Karlos Vémola','Tomasz Narkun',''],['Will Fleury','Daniel Škvor',''],['Attila Végh','Luke Barnatt','Règles « Stand and Bang »'],['Marco Novák','Firas Daud',''],['Robin Chaloupka','Jan Holzer',''],['Marc Doussis','Paweł Biernat','']]},
  {id:'rizin',sport:'MMA',name:'Super RIZIN 6',city:'Nagoya',place:'Vantelin Dome, Nagoya',date:'2026-12-31',day:'31 déc.',when:'Jeudi 31 décembre, de l’aube au début d’après-midi',info:'Premiers combats vers 06:00, heure de Paris (estimation)',main:'2026-12-31T13:00:00+01:00',f:[
   ['Razhabali Shaydullaev','Kyoma Akimoto','Combat principal · titre des plumes'],['Luiz Gustavo','Mikuru Asakura','Légers'],['Saori Oshima','Natasha Kuziutina','Titre des super-atomes (F)'],['Tsuyoshi Sudario','Edopolo King','Finale du Grand Prix des lourds'],['Chihiro Suzuki','Ren Sugiyama',''],['Yutaro Muramoto','Erson Yamamoto','57 kg'],['Hiroya','Jo Hiramoto',''],['Hinotori','Tatsuki Shinotsuka',''],['Taichi Tomizawa','Ryo Kawabata',''],['Christian Akira Matsuo','Sora Kaneko','Finale du tournoi KOSHIEN']]},
- {id:'serrano',sport:'Boxe',name:'Serrano vs Falzon',city:'San Juan',place:'Coliseo de Puerto Rico, San Juan',date:'2027-01-09',day:'9 janv.',when:'Nuit du samedi 9 au dimanche 10 janvier',info:'Dernier combat annoncé d’Amanda Serrano',main:'2027-01-10T04:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+ {id:'serrano',soon:1,sport:'Boxe',name:'Serrano vs Falzon',city:'San Juan',place:'Coliseo de Puerto Rico, San Juan',date:'2027-01-09',day:'9 janv.',when:'Nuit du samedi 9 au dimanche 10 janvier',info:'Dernier combat annoncé d’Amanda Serrano',main:'2027-01-10T04:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
   ['Amanda Serrano','Skye Falzon','Combat principal · titre WBO des plumes (F)']]},
  {id:'dal',sport:'MMA',name:'UFC Dallas',city:'Dallas',place:'American Airlines Center, Dallas',date:'2027-01-16',day:'16 janv.',when:'Nuit du samedi 16 au dimanche 17 janvier',info:'Carte principale vers 02:00, heure de Paris',main:'2027-01-17T04:50:00+01:00',note:'Carte en cours de finalisation.',f:[
   ['Yair Rodriguez','Steve Garcia','Combat principal · plumes'],['Daniel Rodriguez','Roberto Soldić','Co-main · mi-moyens'],['Geoff Neal','Chris Curtis','Mi-moyens'],['Ignacio Bahamondes','Chidi Njokuani','Mi-moyens'],['Sam Hughes','Karolina Kowalkiewicz','Pailles (F)'],['Ryan Spann','Louie Sutherland','Lourds'],['Magomed Zaynukov','Piero Guaylupo','Légers']]},
- {id:'ao1',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 1',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-17',day:'17 janv.',when:'Nuit du samedi 16 au dimanche 17 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré. Chaque court enchaîne ses matchs : impossible de savoir à l’avance quand le tien commence.'},
- {id:'ao2',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 2',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-18',day:'18 janv.',when:'Nuit du dimanche 17 au lundi 18 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré.'},
- {id:'wtt',sport:'Ping-pong',name:'WTT Champions',sub:'Jour 1',city:'Asie',place:'Asie, ville à confirmer',date:'2027-01-19',day:'19 janv.',when:'Mardi 19 janvier, décalage horaire asiatique',info:'Horaires annoncés avec le tableau',tba:"Le tableau n'est pas encore tiré. Les matchs s'enchaînent sur chaque table : on suit le direct pour te réveiller au bon moment."},
+ {id:'ao1',soon:1,sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 1',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-17',day:'17 janv.',when:'Nuit du samedi 16 au dimanche 17 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré. Chaque court enchaîne ses matchs : impossible de savoir à l’avance quand le tien commence.'},
+ {id:'ao2',soon:1,sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 2',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-18',day:'18 janv.',when:'Nuit du dimanche 17 au lundi 18 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré.'},
+ {id:'wtt',soon:1,sport:'Ping-pong',name:'WTT Champions',sub:'Jour 1',city:'Asie',place:'Asie, ville à confirmer',date:'2027-01-19',day:'19 janv.',when:'Mardi 19 janvier, décalage horaire asiatique',info:'Horaires annoncés avec le tableau',tba:"Le tableau n'est pas encore tiré. Les matchs s'enchaînent sur chaque table : on suit le direct pour te réveiller au bon moment."},
  {id:'vegas125',sport:'MMA',name:'UFC Vegas 125',city:'Las Vegas',place:'Meta Apex, Las Vegas',date:'2027-01-23',day:'23 janv.',when:'Nuit du samedi 23 au dimanche 24 janvier',info:'Carte principale vers 02:00, heure de Paris',main:'2027-01-24T04:40:00+01:00',f:[
   ['Sean Brady','Gabriel Bonfim','Combat principal · mi-moyens'],['Pat Sabatini','Vinicius Oliveira','Plumes'],['Neil Magny','Daniil Donchenko',''],['Azamat Bekoev','Eric McConico',''],['Yadier del Valle','Ezra Elliot',''],['Trent Miller','Nick Klein',''],['Ramon Taveras','Roman Gabriel Puga',''],['Jamall Emmers','Ramiro Jimenez',''],['Ty Miller','Christopher Alvidrez',''],['Smilla Sundell','Melissa Mullins',''],['Anna Melisano','Marina Spasić','']]},
  {id:'bkfc-cruise',sport:'Boxe',name:'BKFC Bruise Cruise',city:'Bahamas',place:'En mer, au large des Bahamas',date:'2027-01-23',day:'23 janv.',when:'Nuit du samedi 23 au dimanche 24 janvier',info:'Boxe à mains nues, premier gala diffusé depuis un bateau de croisière',main:'2027-01-24T04:00:00+01:00',note:'Sept combats annoncés, sous-carte pas encore détaillée.',f:[
@@ -281,8 +303,13 @@ const REAL=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 let SB=null;
 const SPORTS=['Tout','MMA','Boxe','Tennis','Ping-pong'];
 const unit=e=>e.sport==='MMA'||e.sport==='Boxe'?['combat','combats']:['match','matchs'];
-const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'Toutes les cartes, tous les sports, sans engagement',p:'2,99 €'},{k:'year',n:"À l'année",d:'Soit 1,67 € par mois',p:'19,99 €'}];
-const MODES={call:{n:'Appel',d:"Ton téléphone sonne comme un vrai appel. C'est ce qui réveille le mieux, et ça passe le mode Concentration si notre numéro est en favori."},notif:{n:'Notification',d:"Une alerte s'affiche sur ton écran. Plus discret, mais elle reste muette en mode silencieux. Sur iPhone, ajoute Tunnel à l'écran d'accueil pour la recevoir."}};
+const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'Toutes les cartes, sans engagement',p:'2,99 €'}];
+const SOON_SPORTS=['Tennis','Ping-pong'];
+const IOS_REAL=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const iosNoHome=()=>(IOS_REAL&&!STANDALONE)||S.iosSim;
+const SHARE_IC='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.5M5 4.5 8 1.5l3 3M4 7H3v7.5h10V7h-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MODES={call:{n:'Appel',d:"Ton téléphone sonne comme un vrai appel. C'est ce qui réveille le mieux, et ça passe le mode Concentration si notre numéro est en favori."},notif:{n:'Notification',d:"Une alerte s'affiche sur ton écran. Plus discret, mais elle reste muette en mode silencieux. Même prix que l'appel."}};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -299,7 +326,7 @@ const ICON={
  cpt:'<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="9.5" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 22c1.2-4 4.4-6 8.2-6s7 2 8.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'};
 const TABS=[['aff','Affiches'],['rev','Mes réveils'],['cpt','Compte']];
 
-const S={tel:'',sp:0,ev:null,on:new Set(),watch:new Set(),mins:10,mode:'call',free:null,plan:null,tab:'aff',pending:null};
+const S={tel:'',sp:0,ev:null,on:new Set(),watch:new Set(),mins:10,mode:'call',free:null,plan:null,tab:'aff',pending:null,iosSim:false,hasPush:false};
 const itemOf=key=>IDX.get(key);
 const callAt=f=>f&&f.t?new Date(new Date(f.t).getTime()-S.mins*6e4):null;
 const tm=d=>d?hm(d):'--:--';
@@ -339,7 +366,9 @@ function showApp(){$('#vLogin').hidden=true;$('#vCode').hidden=true;$('#vApp').h
 $('#fCode').addEventListener('submit',async e=>{e.preventDefault();if($('#otp').value.length<6)return;
  if(REAL){const b=$('#bVerify');b.disabled=true;const{error}=await SB.auth.verifyOtp({phone:S.e164,token:$('#otp').value,type:'sms'});
   if(error){b.disabled=false;$('#otp').value='';toast('Code incorrect ou expiré');return}
-  clearInterval(resendT);await loadReal();showApp();startRefresh();return}
+  clearInterval(resendT);await loadReal();showApp();startRefresh();
+  try{if(callerId()&&!localStorage.getItem('tunnel.hello')){localStorage.setItem('tunnel.hello','1');setTimeout(()=>openSheet('hello'),400)}}catch(_){}
+  return}
  clearInterval(resendT);showApp();});
 
 /* ---------- App ---------- */
@@ -348,26 +377,39 @@ function renderChips(){$('#chips').innerHTML=SPORTS.map((o,i)=>`<button data-sp=
 const evCount=ev=>ev.items.filter(f=>S.on.has(f.k)).length;
 const MON=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
-function subLine(e){const n=e.items.length;if(!n)return `${e.sport} · ${e.sub}`;const c=`${n} ${unit(e)[n>1?1:0]}`;return e.sport==='Boxe'?`${e.city} · ${c}`:`${vs(e.items[0])} · ${c}`}
+function subLine(e){const n=e.items.length;if(e.soon)return `${e.sport} · bientôt sur Tunnel`;if(!n)return `${e.sport} · ${e.sub}`;const c=`${n} ${unit(e)[n>1?1:0]}`;return e.sport==='Boxe'?`${e.city} · ${c}`:`${vs(e.items[0])} · ${c}`}
+const launchEv=()=>EV.find(e=>e.launch);
+function renderBanners(){
+ const L=launchEv();$('#launchBanner').hidden=!L;
+ if(L)$('#lbTx').innerHTML=`<b>Offre de lancement</b> · ${esc(L.name)}, ${esc(L.day)}&nbsp;: gratuit pour tout le monde.`;
+ $('#freeBanner').hidden=!!(S.free||S.plan);
+ $('#notifBanner').hidden=!(REAL&&S.mode==='notif'&&!S.hasPush&&!iosNoHome());
+}
 function renderList(){
  const list=EV.filter(e=>S.sp===0||e.sport===SPORTS[S.sp]).sort((a,b)=>a.date.localeCompare(b.date));
- $('#freeBanner').hidden=!!(S.free||S.plan);
- if(!list.length){$('#evList').innerHTML=`<div class="empty"><b>Aucune affiche ${esc(SPORTS[S.sp])} pour l'instant</b>Elle apparaîtra ici dès qu'elle sera annoncée.</div>`;return}
+ renderBanners();
+ if(!list.length){const soon=SOON_SPORTS.includes(SPORTS[S.sp]);$('#evList').innerHTML=soon?`<div class="empty"><b>Le ${esc(SPORTS[S.sp].toLowerCase())} arrive bientôt</b>On ajoute un sport dès qu'on a une source fiable pour suivre les matchs en direct. Au lancement, Tunnel suit le MMA.</div>`:`<div class="empty"><b>Aucune affiche ${esc(SPORTS[S.sp])} pour l'instant</b>Elle apparaîtra ici dès qu'elle sera annoncée.</div>`;return}
  const g={};list.forEach(e=>(g[e.date.slice(0,7)]=g[e.date.slice(0,7)]||[]).push(e));
  $('#evList').innerHTML=Object.entries(g).map(([m,l])=>`<p class="hd">${cap(MON.format(new Date(m+'-01T00:00:00Z')))}</p><div class="grp">${l.map(e=>{const n=evCount(e);
-   return `<button class="row" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}><span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${n?`<b>${n} réveil${n>1?'s':''}</b>`:S.watch.has(e.id)?'<b>suivi</b>':''}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.</p>`;
+   const tag=n?`<b>${n} réveil${n>1?'s':''}</b>`:e.launch?'<span class="tg of">Offert</span>':e.soon?'<span class="tg">Bientôt</span>':S.watch.has(e.id)?'<b>suivi</b>':'';
+   return `<button class="row${e.soon?' soon':''}" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}><span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${tag}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">${REAL?'Heures de Paris estimées, mises à jour en direct pendant la soirée.':'Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.'} Boxe (hors BKFC), tennis et ping-pong&nbsp;: bientôt.</p>`;
 }
-function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant</span>${CHEV}</button></div>`}
+function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant${S.mins===5?' <span class="t2" style="margin:0">· serré</span>':''}</span>${CHEV}</button></div>`}
 function renderDet(){
  const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
  $('#nbT').textContent=e.sub?`${e.name} · ${e.sub}`:e.name;
- let h=`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.items.length?'':esc(e.sub)+'<br>'}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>${wakeRow()}`;
+ let h=`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.items.length?'':esc(e.sub)+'<br>'}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>`;
+ if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Ta première nuit offerte reste pour plus tard.</span></div>`;
+ if(e.soon){
+  h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Bientôt sur Tunnel</b>Au lancement, Tunnel suit le MMA en direct. ${e.sport==='Boxe'?'Pour cette boxe':e.sport==='Tennis'?'Pour le tennis':'Pour le ping-pong'}, on n'a pas encore de source fiable pour savoir quand ton ${u1} commence&nbsp;: on préfère ne pas te réveiller au hasard.</p><div class="row"><span class="tx"><span class="t1">Me prévenir à l'ouverture</span><span class="t2">Une notification quand on peut te réveiller pour ce sport</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir quand ce sport arrive"></button></div></div>`;
+  $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');return}
+ h+=wakeRow();
  if(!e.items.length){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Pas encore publié</b>${esc(e.tba)}</p><div class="row"><span class="tx"><span class="t1">Me prévenir à sa sortie</span><span class="t2">Une notification dès que les ${uN} sont connus</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir à la sortie du programme"></button></div></div>`;
  }else{
   h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).map(({f,i})=>{const k=f.k,on=S.on.has(k);
    return `<div class="row"><span class="tx"><span class="t1">${esc(f.a)} vs ${esc(f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${tm(callAt(f))}</b>`:''}${f.t?'≈ '+hm(new Date(f.t)):'Heure à venir'}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
-  <p class="foot">0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.${e.note?' '+esc(e.note):''}</p>`;
+  <p class="foot">${e.launch?`Gratuit pour tout le monde&nbsp;: active autant de ${uN} que tu veux.`:`0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.`}${e.note?' '+esc(e.note):''}</p>`;
  }
  $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');
 }
@@ -377,7 +419,16 @@ function renderRev(){
  const by={};keys.forEach(x=>(by[x.ev.id]=by[x.ev.id]||{ev:x.ev,l:[]}).l.push(x));
  $('#revList').innerHTML=Object.values(by).map(g=>`<p class="hd">${esc(g.ev.name)} · ${esc(g.ev.day)}</p><div class="grp">${g.l.map(({ev,f,i})=>`<div class="row"><span class="tx"><span class="t1">${esc(vs(f))}</span><span class="t2">${f.t?`Début ≈ <span class="num">${hm(new Date(f.t))}</span>`:'Heure à venir'}</span></span><span class="tr num"><b style="font-size:17px">${tm(callAt(f))}</b>${S.mode==='call'?'appel':'notif'}</span><button class="sw" role="switch" aria-checked="true" data-k="${f.k}" aria-label="Désactiver ce réveil"></button></div>`).join('')}</div>`).join('')+`<p class="foot">${S.mode==='call'?"Enregistre le numéro de Tunnel en favori : en mode Concentration, l'iPhone laisse passer les appels des favoris. Le mode silencieux, lui, coupe la sonnerie.":"Les notifications restent muettes en mode silencieux. Pour être sûr de te réveiller, choisis plutôt l'appel."}</p>`;
 }
-function planLabel(){if(S.plan){const p=PLANS.find(x=>x.k===S.plan);return p.n+' · '+p.p}return S.free?'Nuit offerte utilisée':'Première nuit offerte'}
+function planLabel(){if(S.plan==='beta')return 'Testeur';if(S.plan){const p=PLANS.find(x=>x.k===S.plan);return p?p.n+' · '+p.p:'Abonné'}return S.free?'Nuit offerte utilisée':'Première nuit offerte'}
+const callerId=()=>String(CFG.callerId||'').replace(/[^+\d]/g,'');
+const prettyIntl=n=>{const raw=String(CFG.callerId||'').trim();if(/\s/.test(raw))return raw;
+ if(n.startsWith('+33'))return ('0'+n.slice(3)).replace(/(\d{2})(?=\d)/g,'$1 ');
+ if(/^\+1\d{10}$/.test(n))return n.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'+1 $1 $2 $3');return n};
+function addContact(){const n=callerId();if(!n)return;
+ const v=['BEGIN:VCARD','VERSION:3.0','N:;Tunnel;;;','FN:Tunnel','ORG:Tunnel','TEL;TYPE=CELL,VOICE:'+n,'NOTE:Réveils avant les combats. Mets ce contact en favori pour passer le mode Concentration.','END:VCARD'].join('\r\n');
+ const u=URL.createObjectURL(new Blob([v],{type:'text/vcard'}));const a=document.createElement('a');a.href=u;a.download='Tunnel.vcf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function callerBlock(){const n=callerId();return n?`<div class="tuto"><b>On t'appelle depuis le <span class="num">${esc(prettyIntl(n))}</span></b><p style="margin-top:0">C'est un numéro étranger pour le lancement. Enregistre-le sous «&nbsp;Tunnel&nbsp;» et mets-le en favori, sinon tu risques de ne pas décrocher.</p><p><button class="lk" data-contact>Ajouter aux contacts</button></p></div>`:''}
+function iosBlock(){return `<div class="tuto"><b>Sur iPhone, les notifs passent par l'écran d'accueil</b><ol><li>Dans Safari, touche <strong>Partager</strong> ${SHARE_IC}</li><li>Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong></li><li>Rouvre Tunnel depuis sa nouvelle icône et active les notifications</li></ol><p>En attendant, on t'appelle&nbsp;: tu ne rates rien.</p></div>`}
 function renderCpt(){
  $('#cptBody').innerHTML=`<p class="hd">Toi</p><div class="grp">
   <div class="row"><span class="tx"><span class="t1">Numéro</span></span><span class="tr num">${esc(S.tel||'—')}</span></div>
@@ -385,7 +436,8 @@ function renderCpt(){
   <p class="hd">Réveil</p><div class="grp">
   <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Type de réveil</span></span><span class="tr">${MODES[S.mode].n}</span>${CHEV}</button>
   <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Combien de minutes avant</span></span><span class="tr num">${S.mins} min</span>${CHEV}</button>
-  <button class="row" id="cpNum"><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Attribué au lancement. À mettre en favori.</span></span><span class="tr">Bientôt</span></button></div>
+  ${callerId()?`<button class="row" data-contact><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Touche pour l'ajouter à tes contacts, puis mets-le en favori</span></span><span class="tr num">${esc(prettyIntl(callerId()))}</span></button>`:`<button class="row" id="cpNum"><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Communiqué avant le lancement. À mettre en favori.</span></span><span class="tr">Bientôt</span></button>`}</div>
+  <p class="foot">Réveil parti trop tard à cause de nous&nbsp;: la carte du jour est remboursée automatiquement, et l'abonné au mois gagne un mois offert.</p>
   <p class="hd">Abonnement</p><div class="grp">
   <button class="row" data-sheet="pay"><span class="tx"><span class="t1">${S.plan?'Changer de formule':'Voir les formules'}</span></span>${CHEV}</button>
   <a class="row" href="#resilier"><span class="tx"><span class="t1">Résilier mon abonnement</span></span>${CHEV}</a></div>
@@ -421,23 +473,27 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('up
  const end=()=>{if(!drag)return;drag=false;const v=tr.vel(),p=spS.x+project(v);if(p>H/2)closeSheet(v);else spS.go(0,v)};
  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);}
 let payPlan='one';
+const modeHelp=()=>S.mode==='notif'?(iosNoHome()?iosBlock():''):callerBlock();
+const minHelp=()=>S.mins===5?"5 min, c'est serré&nbsp;: si un combat se termine très vite, on l'apprend environ 2 min après, et l'appel peut tomber juste avant l'entrée des combattants. 10 min est plus sûr.":"S'applique à tous tes réveils. Si la soirée prend de l'avance ou du retard, l'heure suit.";
 function fillSheet(kind){
+ if(kind==='hello'){$('#shBody').innerHTML=`<h2 id="shT" tabindex="-1">Avant ton premier réveil</h2><p class="sub">Un appel d'un numéro inconnu en pleine nuit, on ne décroche pas. Enregistre celui de Tunnel.</p>${callerBlock()}${IOS_REAL&&!STANDALONE?'<p class="sub">Tu préfères les notifications&nbsp;? Choisis «&nbsp;Notification&nbsp;» dans Compte&nbsp;: on t\'explique comment les activer sur iPhone.</p>':''}<button class="btn" data-close>C'est noté</button>`;return}
  const b=$('#shBody');
  if(kind==='wake'){b.innerHTML=`<h2 id="shT" tabindex="-1">Comment on te réveille&nbsp;?</h2>
   <div class="grp">${Object.entries(MODES).map(([k,m])=>`<button class="row" role="radio" aria-checked="${S.mode===k}" data-mode="${k}"><span class="ck"></span><span class="tx"><span class="t1">${m.n}</span><span class="t2">${m.d}</span></span></button>`).join('')}</div>
+  <div id="modeHelp">${modeHelp()}</div>
   <p class="lbl">Combien de minutes avant</p>
-  <div class="seg">${[5,10,15,30].map(m=>`<button data-m="${m}" aria-pressed="${S.mins===m}">${m} min</button>`).join('')}</div>
-  <p class="sub">S'applique à tous tes réveils. Si la soirée prend de l'avance ou du retard, l'heure suit.</p><button class="btn" data-close>OK</button>`;return}
+  <div class="seg">${[5,10,15,30].map(m=>`<button data-m="${m}" aria-pressed="${S.mins===m}">${m} min${m===5?'<small>serré</small>':''}</button>`).join('')}</div>
+  <p class="sub" id="minHelp">${minHelp()}</p><button class="btn" data-close>OK</button>`;return}
  const pe=S.pending?itemOf(S.pending).ev:evById(S.ev)||EV[0];const used=S.free&&S.pending&&pe.id!==S.free;const uN=unit(pe)[1];
- b.innerHTML=`<h2 id="shT" tabindex="-1">${used?'Ta nuit offerte est déjà prise':'Choisis ta formule'}</h2><p class="sub">${used?`Tu l'as utilisée sur ${esc(evById(S.free).name)}. Pour ${esc(pe.name)}, choisis une formule.`:'Sans engagement. Si notre réveil ne part pas, on te rembourse.'}</p>
+ b.innerHTML=`<h2 id="shT" tabindex="-1">${used?'Ta nuit offerte est déjà prise':'Choisis ta formule'}</h2><p class="sub">${used?`Tu l'as utilisée sur ${esc(evById(S.free).name)}. Pour ${esc(pe.name)}, choisis une formule.`:'Sans engagement. Si notre réveil part trop tard, la carte du jour est remboursée automatiquement&nbsp;; abonné au mois, on t\'offre un mois.'}</p>
   <div class="grp">${PLANS.map(p=>`<button class="row" role="radio" aria-checked="${payPlan===p.k}" data-plan="${p.k}"><span class="ck"></span><span class="tx"><span class="t1">${p.n}</span><span class="t2">${p.k==='one'?`Tous les ${uN} de ${esc(pe.name)}${pe.items.length?'':', '+esc(pe.sub)}`:p.d}</span></span><span class="pp num">${p.p}</span></button>`).join('')}</div>
   <div class="ph">Bouton Apple Pay / Google Pay (Stripe Express Checkout)</div>
   <label class="chk"><input type="checkbox" id="ok2"><span>J'accepte les <a href="#cgv">conditions de vente</a> et je demande que le service démarre tout de suite&nbsp;: une fois le réveil passé, il n'y a plus de délai de rétractation.</span></label>
   <button class="btn" id="bPay" disabled>${REAL?'Paiement bientôt disponible':'Payer '+PLANS.find(p=>p.k===payPlan).p}</button><p class="fine">${REAL?'Bêta&nbsp;: le paiement en ligne ouvre au lancement.':'Maquette&nbsp;: aucun paiement n\'est encaissé.'}</p>`;
 }
 sheet.addEventListener('click',e=>{
- const md=e.target.closest('[data-mode]');if(md){const prev=S.mode;S.mode=md.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x===md));renderAll();if(REAL)savePrefs(prev);return}
- const m=e.target.closest('[data-m]');if(m){S.mins=+m.dataset.m;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===m));renderAll();if(REAL)savePrefs(S.mode);return}
+ const md=e.target.closest('[data-mode]');if(md){const prev=S.mode;S.mode=md.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x===md));$('#modeHelp').innerHTML=modeHelp();renderAll();if(REAL)savePrefs(prev);return}
+ const m=e.target.closest('[data-m]');if(m){S.mins=+m.dataset.m;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===m));$('#minHelp').innerHTML=minHelp();renderAll();if(REAL)savePrefs(S.mode);return}
  const p=e.target.closest('[data-plan]');if(p){payPlan=p.dataset.plan;$$('[data-plan]').forEach(x=>x.setAttribute('aria-checked',x===p));$('#bPay').textContent='Payer '+PLANS.find(x=>x.k===payPlan).p;return}
  if(e.target.closest('[data-close]'))closeSheet();
  if(e.target.closest('#bPay')){if(REAL){toast('Paiement en ligne bientôt disponible');return}const b=$('#bPay');b.disabled=true;b.innerHTML='<span class="spin"></span>';setTimeout(()=>{const k=S.pending;S.pending=null;
@@ -448,7 +504,7 @@ sheet.addEventListener('change',e=>{if(e.target.id==='ok2')$('#bPay').disabled=R
 
 /* ---------- Actions ---------- */
 let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
-function unlocked(evId){return S.plan||(S.paid&&S.paid.has(evId))}
+function unlocked(evId){const e=evById(evId);return (e&&e.launch)||S.plan||(S.paid&&S.paid.has(evId))}
 function toggle(k,btn){
  if(REAL)return toggleReal(k,btn);
  if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');setTimeout(renderAll,180);toast('Réveil retiré');return}
@@ -466,14 +522,17 @@ document.addEventListener('click',e=>{
  const w=t.closest('[data-watch]');if(w){const id=w.dataset.watch,on=!S.watch.has(id);on?S.watch.add(id):S.watch.delete(id);w.setAttribute('aria-checked',on);setTimeout(renderAll,180);toast(on?'On te prévient dès que le programme sort':'Alerte retirée');return}
  const sw=t.closest('.sw[data-k]');if(sw){toggle(sw.dataset.k,sw);return}
  const sh=t.closest('[data-sheet]');if(sh&&!sheet.contains(sh)){if(sh.dataset.sheet==='pay')payPlan='month';openSheet(sh.dataset.sheet);return}
- if(t.closest('#cpNum')){toast('Le numéro sera attribué au lancement');return}
+ if(t.closest('[data-contact]')){addContact();return}
+ if(t.closest('#launchBanner')){const L=launchEv();if(L){S.sp=0;renderChips();openDet(L.id)}return}
+ if(t.closest('#bPush')){enablePush().then(ok=>{if(ok){S.hasPush=true;renderBanners();toast('Notifications activées')}});return}
+ if(t.closest('#cpNum')){toast('Le numéro sera communiqué avant le lancement');return}
  if(t.closest('#bOut')){reset();return}
 });
 /* retour visuel dès le toucher, avant le relâchement */
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('.sw'))r.classList.add('press')});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,()=>$$('.row.press').forEach(r=>r.classList.remove('press')),true));
 
-function reset(){if(REAL&&SB){SB.auth.signOut();clearInterval(refreshT)}Object.assign(S,{tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
+function reset(){if(REAL&&SB){SB.auth.signOut();clearInterval(refreshT)}Object.assign(S,{tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null,iosSim:false,hasPush:false});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
 
 /* ================= Mode réel (Supabase) ================= */
 let refreshT=0;
@@ -493,19 +552,19 @@ function toEv(e,fs){
   date:st?PARIS_D.format(st):'9999-12-31',day:st?DAY.format(st):'',
   when:st?(night?`Nuit du ${WD.format(st)} au ${LONG.format(last)}`:`${cap1(LONG.format(st))}, en soirée`):'Date à venir',
   info:e.main_card_at?`Carte principale vers ${hm(new Date(e.main_card_at))}, heure de Paris`:st?`Début vers ${hm(st)}, heure de Paris`:'Horaire à venir',
-  note:e.mode==='fallback'?'Direct indisponible : appel à l’heure estimée.':'',items};
+  note:e.mode==='fallback'?'Direct indisponible : appel à l’heure estimée.':'',launch:!!e.free_for_all,items};
 }
 async function loadReal(){
  const since=new Date(Date.now()-10*3600e3).toISOString();
- const{data:evs,error}=await SB.from('events').select('id,org,sport,title,city,venue,starts_at,main_card_at,status,mode').not('status','in','(completed,cancelled)').gte('starts_at',since).order('starts_at').limit(60);
+ const{data:evs,error}=await SB.from('events').select('id,org,sport,title,city,venue,starts_at,main_card_at,status,mode,free_for_all').not('status','in','(completed,cancelled)').gte('starts_at',since).order('starts_at').limit(60);
  if(error){toast('Connexion au serveur impossible');return}
  const ids=(evs||[]).map(e=>e.id);
  const{data:fs}=ids.length?await SB.from('fights').select('id,event_id,run_order,fighter_a,fighter_b,weight_class,is_title,is_main,status,eta').in('event_id',ids).neq('status','cancelled'):{data:[]};
  const{data:al}=await SB.from('alarms').select('fight_id,status').in('status',['pending','retry','sending']);
- const{data:pr}=await SB.from('profiles').select('phone,default_minutes,default_mode,plan,plan_until,free_event_id').maybeSingle();
+ const{data:pr}=await SB.from('profiles').select('phone,default_minutes,default_mode,plan,plan_until,free_event_id,push_subscription').maybeSingle();
  EV=(evs||[]).map(e=>toEv(e,fs||[]));reindex();
  S.on=new Set((al||[]).map(a=>a.fight_id));
- if(pr){S.mins=pr.default_minutes;S.mode=pr.default_mode;S.free=pr.free_event_id;
+ if(pr){S.mins=pr.default_minutes;S.mode=pr.default_mode;S.free=pr.free_event_id;S.hasPush=!!pr.push_subscription;
   S.plan=pr.plan&&(pr.plan==='beta'||!pr.plan_until||new Date(pr.plan_until)>new Date())?pr.plan:null;
   if(pr.phone&&!S.tel)S.tel=pretty(pr.phone)}
  if(S.ev&&!EV.some(e=>e.id===S.ev))S.ev=EV[0]&&EV[0].id;
@@ -520,8 +579,8 @@ async function toggleReal(k,btn){
  if(error||!data){btn&&btn.setAttribute('aria-checked','false');toast('Erreur, réessaie');return}
  if(!data.ok){btn&&btn.setAttribute('aria-checked','false');
   if(data.reason==='payment_required'){S.free=data.free_event;S.pending=k;payPlan='one';openSheet('pay')}
-  else toast(data.reason==='fight_over'?'Ce combat est déjà passé':'Impossible pour ce combat');return}
- const it=itemOf(k);if(!S.free&&!S.plan&&it)S.free=it.ev.id;
+  else toast(data.reason==='fight_over'?'Ce combat est déjà passé':data.reason==='fight_started'?'Ce combat a déjà commencé':'Impossible pour ce combat');return}
+ const it=itemOf(k);if(!S.free&&!S.plan&&it&&!it.ev.launch)S.free=it.ev.id;
  S.on.add(k);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
  setTimeout(renderAll,180);
  toast(data.call_at?`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${hm(new Date(data.call_at))}`:'Réveil enregistré : l’heure suivra l’horaire');
@@ -534,11 +593,12 @@ async function enablePush(){
   if(await Notification.requestPermission()!=='granted'){toast('Notifications refusées : on t’appellera');return false}
   const reg=await navigator.serviceWorker.register('sw.js');
   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapidPublic)});
-  const{error}=await SB.rpc('save_push',{p_sub:sub.toJSON()});return !error;
+  const{error}=await SB.rpc('save_push',{p_sub:sub.toJSON()});if(!error)S.hasPush=true;return !error;
  }catch(_){toast('Notifications impossibles : on t’appellera');return false}
 }
 async function savePrefs(prevMode){
- if(S.mode==='notif'&&prevMode!=='notif'&&!(await enablePush())){S.mode='call';$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x.dataset.mode==='call'));renderAll()}
+ // iPhone hors écran d'accueil : on garde « Notification » (le tuto s'affiche) et le moteur appelle en attendant.
+ if(S.mode==='notif'&&prevMode!=='notif'&&!iosNoHome()&&!(await enablePush())){S.mode='call';$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x.dataset.mode==='call'));const mh=$('#modeHelp');if(mh)mh.innerHTML=modeHelp();renderAll()}
  const{error}=await SB.rpc('set_prefs',{p_minutes:S.mins,p_mode:S.mode});if(error)toast('Réglage non enregistré, réessaie');else loadReal();
 }
 function loadScript(src){return new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)})}
@@ -554,6 +614,7 @@ $('#twb').addEventListener('click',()=>{const on=$('#tw').classList.toggle('on')
 $('#tw').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;const k=b.dataset.tw;
  if(k==='used'){S.free='dal';S.plan=null;toast('Nuit offerte : déjà prise sur UFC Dallas')}
  if(k==='sub'){S.plan='month';toast('Abonné au mois')}
+ if(k==='ios'){S.iosSim=true;S.mode='notif';toast('iPhone simulé : ouvre Compte → Type de réveil')}
  if(k==='reset'){reset()}
  $('#tw').classList.remove('on');if(!$('#vApp').hidden)renderAll()});
 }
