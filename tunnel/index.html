@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tunnel</title>
+<meta name="description" content="Tunnel t'appelle ou t'envoie une notification quelques minutes avant ton combat ou ton match, même en pleine nuit. MMA, boxe, tennis, ping-pong.">
+<meta name="theme-color" content="#0E1220">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Tunnel">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* Tunnel — app web. Police système (comme une vraie app iPhone), fond Nuit, un seul accent rouge. Pas de police externe : rien à déclarer côté RGPD. */
+:root{color-scheme:dark;--bg:#0E1220;--row:#171C2C;--row2:#222842;--sep:rgba(242,239,233,.1);--ink:#F2EFE9;--mute:rgba(242,239,233,.58);--red:#FF4B3E;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.big{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:var(--red);color:#0E1220;font-weight:600;transition:transform .1s ease-out,opacity .15s}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.35;transform:none;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.auth{min-height:100dvh;display:grid;place-items:center;padding:calc(24px + var(--top)) 20px calc(24px + var(--bot))}
+.auth .in{width:100%;max-width:400px}
+.mark{width:56px;height:56px;display:block;margin-bottom:28px}
+.auth .lead{margin-top:10px;color:var(--mute);font-size:17px;line-height:1.45}
+.tel{display:flex;align-items:center;margin-top:28px;min-height:58px;background:var(--row);border-radius:14px;border:1px solid transparent;transition:border-color .15s}
+.tel:focus-within{border-color:var(--red)}
+.tel span{padding:0 4px 0 16px;color:var(--mute);font-size:20px}
+.tel input{flex:1;height:56px;padding:0 16px 0 6px;border:0;background:none;font-size:20px;outline:none}
+.code{display:block;width:100%;margin-top:28px;height:64px;padding:0 0 0 .6em;border-radius:14px;border:1px solid transparent;background:var(--row);font-size:30px;letter-spacing:.6em;text-align:center;outline:none}
+.code:focus{border-color:var(--red)}
+.auth .err{margin-top:10px;font-size:15px;color:var(--red)}
+.auth .btn{margin-top:16px}
+.auth .note{margin-top:20px;font-size:15px;color:var(--mute);line-height:1.45}
+.auth .link{margin-top:14px;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.auth .link[disabled]{color:var(--mute);text-decoration:none;cursor:default}
+.legal{margin-top:40px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.legal a{color:inherit}
+.demo{margin-top:12px;font-size:13px;color:var(--mute)}
+</style>
+<main class="auth" id="vLogin">
+  <form class="in" id="fLogin" novalidate>
+    <svg class="mark" viewBox="36 28 184 200" aria-hidden="true"><path fill="#F2EFE9" d="M36,228 V120 A92,92 0 0 1 220,120 V228 H194 V120 A66,66 0 0 0 62,120 V228 Z"/><path fill="#FF4B3E" d="M94.32,139.36 L123.30,147.12 L119.68,160.64 L90.70,152.88 Z M132.70,147.12 L161.68,139.36 L165.30,152.88 L136.32,160.64 Z"/></svg>
+    <h1 class="big">Ton numéro</h1>
+    <p class="lead">On t'envoie un code par SMS. C'est aussi ce numéro qu'on appelle quand ton combat ou ton match arrive.</p>
+    <label class="tel"><span>+33</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></label>
+    <p class="err" id="phErr" hidden>Il manque des chiffres. Exemple&nbsp;: 6 12 34 56 78.</p>
+    <button class="btn" id="bSend" disabled>Recevoir le code</button>
+    <p class="note">Pas de mot de passe. Première nuit offerte, ensuite 0,99&nbsp;€ la carte du jour, 2,99&nbsp;€ par mois ou 19,99&nbsp;€ par an.</p>
+    <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
+  </form>
+</main>
+
+<main class="auth" id="vCode" hidden>
+  <form class="in" id="fCode" novalidate>
+    <h1 class="big">Le code</h1>
+    <p class="lead" id="sentTo">Envoyé au 06 12 34 56 78.</p>
+    <input class="code num" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code à 6 chiffres" placeholder="······">
+    <p class="demo">Démo&nbsp;: n'importe quel code à 6 chiffres passe.</p>
+    <button class="btn" id="bVerify" disabled>Valider</button>
+    <button type="button" class="link" id="bResend" disabled>Renvoyer le code dans 30 s</button><br>
+    <button type="button" class="link" id="bEdit">Changer de numéro</button>
+  </form>
+</main>
+
+<style>
+.app{min-height:100dvh}
+.side{display:none}
+.tab{padding:calc(12px + var(--top)) 16px calc(100px + var(--bot))}
+.tab>.big{padding:8px 4px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 15px;border-radius:999px;background:var(--row);font-size:15px;font-weight:500;transition:background .15s,transform .1s}
+.chips button:active{transform:scale(.96)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hd{margin:24px 4px 8px;font-size:15px;font-weight:600;color:var(--mute)}
+.grp{background:var(--row);border-radius:14px;overflow:hidden}
+.row{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;transition:background .12s}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+button.row:active,a.row:active,.row.press{background:var(--row2)}
+a.row{color:inherit;text-decoration:none}
+.row .tx{flex:1}
+.row .t1{display:block;font-weight:600;font-size:17px;line-height:1.25}
+.row .t2{display:block;margin-top:2px;font-size:14px;color:var(--mute)}
+.row .tr{flex:none;text-align:right;font-size:15px;color:var(--mute)}
+.row .tr b{display:block;color:var(--red);font-weight:600;font-size:13px}
+.chev{flex:none;width:8px;height:14px;opacity:.4}
+.foot{margin:10px 4px 0;font-size:13px;color:var(--mute);line-height:1.4}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);font-size:15px;line-height:1.45}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.sw{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:rgba(242,239,233,.16);transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,.7,.4,1)}
+.sw[aria-checked=true]{background:var(--red)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.sw:active::after{width:32px}.sw[aria-checked=true]:active::after{transform:translateX(15px)}
+.banner{display:flex;gap:12px;align-items:center;margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--row);font-size:15px;line-height:1.35}
+.banner i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + var(--bot));background:rgba(14,18,32,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-top:1px solid var(--sep)}
+.tabbar button,.side nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:50px;justify-content:center;font-size:11px;font-weight:500;color:var(--mute);letter-spacing:0}
+.tabbar svg,.side svg{width:26px;height:26px}
+.tabbar button[aria-current=page],.side nav button[aria-current=page]{color:var(--red)}
+@media (prefers-reduced-transparency:reduce){.tabbar,.nb{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+<div class="app" id="vApp" hidden>
+  <aside class="side" aria-label="Navigation">
+    <svg class="logo" viewBox="0 0 825 256" role="img" aria-label="Tunnel"><path fill="#F2EFE9" d="M36,228 V120 A92,92 0 0 1 220,120 V228 H194 V120 A66,66 0 0 0 62,120 V228 Z"/><path fill="#FF4B3E" d="M94.32,139.36 L123.30,147.12 L119.68,160.64 L90.70,152.88 Z M132.70,147.12 L161.68,139.36 L165.30,152.88 L136.32,160.64 Z"/><g fill="#F2EFE9"><path transform="translate(304,76) scale(1.0833)" d="M0,0 H76 V24 H50 V96 H26 V24 H0 Z"/><path transform="translate(399.33,76) scale(1.0833)" d="M0,0 H24 V60 A12,12 0 0 0 48,60 V0 H72 V60 A36,36 0 0 1 0,60 Z"/><path transform="translate(492.5,76) scale(1.0833)" d="M0,96 V0 H23 L49,56 V0 H72 V96 H49 L23,40 V96 Z"/><path transform="translate(585.67,76) scale(1.0833)" d="M0,96 V0 H23 L49,56 V0 H72 V96 H49 L23,40 V96 Z"/><path transform="translate(678.83,76) scale(1.0833)" d="M0,0 H64 V21 H24 V37.5 H56 V58.5 H24 V75 H64 V96 H0 Z"/><path transform="translate(759,76) scale(1.0833)" d="M0,0 H24 V75 H60 V96 H0 Z"/></g></svg>
+    <nav class="snav"></nav>
+  </aside>
+
+  <section class="tab" data-t="aff" id="tAff">
+    <div class="lst">
+      <h1 class="big">Affiches</h1>
+      <div class="chips" id="chips"></div>
+      <div id="freeBanner" class="banner"><i></i><span>Ta première nuit est offerte. Active un combat ou un match pour l'utiliser.</span></div>
+      <p class="hd">À venir</p>
+      <div id="evList"></div>
+    </div>
+<style>
+.det{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);visibility:hidden;touch-action:pan-y}
+.det.open{visibility:visible}
+.nb{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:calc(48px + var(--top));padding:var(--top) 8px 0;background:rgba(14,18,32,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.nb .back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;color:var(--red);font-size:17px}
+.nb .back svg{width:12px;height:20px}
+.nb .ttl{position:absolute;left:50%;transform:translateX(-50%);font-weight:600;font-size:17px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.nb.sc .ttl{opacity:1}
+.det .body{padding:4px 16px calc(110px + var(--bot))}
+.det .meta{margin-top:6px;color:var(--mute);font-size:15px;line-height:1.45}
+.mins{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:17px}
+.mins b{color:var(--red);font-weight:600}
+</style>
+    <div class="det" id="det" aria-label="Programme de la soirée">
+      <div class="nb" id="nb"><button class="back" id="bBack"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Affiches</button><span class="ttl" id="nbT"></span></div>
+      <div class="body" id="detBody"></div>
+    </div>
+  </section>
+
+  <section class="tab" data-t="rev" id="tRev" hidden>
+    <h1 class="big">Mes réveils</h1>
+    <div id="revList"></div>
+  </section>
+
+  <section class="tab" data-t="cpt" id="tCpt" hidden>
+    <h1 class="big">Compte</h1>
+    <div id="cptBody"></div>
+  </section>
+
+  <nav class="tabbar" id="tabbar" aria-label="Onglets"></nav>
+</div>
+
+<style>
+@media(min-width:900px){
+ .app{display:grid;grid-template-columns:240px minmax(0,1fr)}
+ .side{display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100dvh;padding:28px 16px;border-right:1px solid var(--sep)}
+ .side .logo{height:24px;width:auto;margin-left:10px}
+ .side nav{display:grid;gap:2px}
+ .side nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:16px;color:var(--ink)}
+ .side nav button:hover{background:var(--row)}
+ .side nav button[aria-current=page]{background:var(--row)}
+ .side svg{width:22px;height:22px;color:var(--mute)}.side nav button[aria-current=page] svg{color:var(--red)}
+ .tabbar{display:none}
+ .chips{flex-wrap:wrap;margin:16px 0 0;padding:0}
+ .tab{padding:40px 40px 64px;max-width:760px}
+ #tAff:not([hidden]){display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;max-width:none;padding:0;height:100dvh}
+ #tAff .lst{padding:40px 24px 40px 40px;overflow-y:auto;border-right:1px solid var(--sep)}
+ .det{position:static;transform:none!important;visibility:visible;height:100dvh;z-index:auto}
+ .det .nb .back{display:none}
+ .det .body{padding:8px 40px 64px;max-width:680px}
+}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;visibility:hidden}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;max-height:92dvh;overflow-y:auto;padding:0 20px calc(24px + var(--bot));border-radius:16px 16px 0 0;background:var(--row);transform:translateY(110%);visibility:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.grab{position:sticky;top:0;z-index:1;display:grid;place-items:center;height:28px;margin:0 -20px;background:var(--row);touch-action:none;cursor:grab}
+.grab i{width:36px;height:5px;border-radius:3px;background:rgba(242,239,233,.3)}
+.sheet h2{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;padding-top:4px}
+.sheet .sub{margin-top:8px;color:var(--mute);font-size:15px;line-height:1.45}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:20px;padding:3px;border-radius:12px;background:var(--bg)}
+.seg button{min-height:44px;border-radius:9px;font-weight:600;font-size:17px;transition:background .15s}
+.seg button[aria-pressed=true]{background:var(--row2);color:var(--red)}
+.sheet .grp{background:var(--bg);margin-top:20px}
+.sheet .row .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(242,239,233,.3)}
+.sheet .row[aria-checked=true] .ck{border:7px solid var(--red)}
+.sheet .row .pp{flex:none;font-weight:600}
+.ph{display:grid;place-items:center;min-height:50px;margin-top:12px;padding:8px 14px;border:1px dashed rgba(242,239,233,.28);border-radius:12px;font-size:14px;color:var(--mute);text-align:center}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--mute);line-height:1.45;cursor:pointer}
+.chk input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--red)}
+.chk a{color:var(--ink)}
+.sheet .btn{margin-top:18px}
+.sheet .fine{margin-top:12px;font-size:13px;color:var(--mute);text-align:center}
+.sheet .lbl{margin-top:22px;font-size:15px;font-weight:600;color:var(--mute)}
+.sheet .lbl+.grp,.sheet .lbl+.seg{margin-top:8px}
+.tba{padding:20px 16px;color:var(--mute);font-size:15px;line-height:1.45}
+.tba b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));z-index:50;transform:translate(-50%,12px);opacity:0;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.3,.7,.4,1)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.toast{bottom:32px}}
+.spin{width:18px;height:18px;border:2px solid rgba(14,18,32,.3);border-top-color:#0E1220;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tw{position:fixed;top:calc(10px + var(--top));right:10px;z-index:60;font-size:13px}
+.tw>button{min-height:32px;padding:0 12px;border-radius:999px;background:var(--row2);color:var(--mute);opacity:.85}
+.tw .pn{display:none;position:absolute;right:0;top:40px;width:230px;padding:14px;border-radius:14px;background:var(--row2);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.tw.on .pn{display:grid;gap:10px}
+.tw .pn button{min-height:40px;border-radius:10px;background:var(--bg);font-size:14px;text-align:left;padding:0 12px}
+</style>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="grab" id="grab"><i></i></div>
+  <div id="shBody"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tw" id="tw" hidden><button id="twb" aria-expanded="false">Tweaks</button>
+  <div class="pn"><strong>Tweaks</strong>
+    <button data-tw="used">Simuler : nuit offerte déjà prise</button>
+    <button data-tw="sub">Simuler : abonné au mois</button>
+    <button data-tw="reset">Repartir de la connexion</button>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Données : affiches réelles. Heures de Paris estimées pour la démo. ---------- */
+const EV=[
+ {id:'dal',sport:'MMA',name:'UFC Dallas',sub:'UFC Dallas',date:'2027-01-16',day:'16 janv.',place:'American Airlines Center, Dallas',night:'Nuit du samedi 16 au dimanche 17 janvier',info:'Carte principale vers 02:00, heure de Paris',note:"Carte en cours de finalisation : d'autres combats peuvent s'ajouter.",items:[
+  {a:'Yair Rodriguez',b:'Steve Garcia',r:'Combat principal · plumes',t:'2027-01-17T04:50:00+01:00'},
+  {a:'Daniel Rodriguez',b:'Roberto Soldić',r:'Co-main · mi-moyens',t:'2027-01-17T04:15:00+01:00'},
+  {a:'Geoff Neal',b:'Chris Curtis',r:'Mi-moyens',t:'2027-01-17T03:40:00+01:00'},
+  {a:'Ignacio Bahamondes',b:'Chidi Njokuani',r:'Mi-moyens',t:'2027-01-17T03:05:00+01:00'},
+  {a:'Sam Hughes',b:'Karolina Kowalkiewicz',r:'Pailles (F)',t:'2027-01-17T02:30:00+01:00'},
+  {a:'Ryan Spann',b:'Louie Sutherland',r:'Lourds',t:'2027-01-17T01:20:00+01:00'},
+  {a:'Magomed Zaynukov',b:'Piero Guaylupo',r:'Légers',t:'2027-01-17T00:45:00+01:00'}]},
+ {id:'ao1',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 1',date:'2027-01-17',day:'17 janv.',place:'Melbourne Park, Melbourne',night:'Nuit du samedi 16 au dimanche 17 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré. Chaque court enchaîne ses matchs : impossible de savoir à l’avance quand le tien commence.',items:[]},
+ {id:'ao2',sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 2',date:'2027-01-18',day:'18 janv.',place:'Melbourne Park, Melbourne',night:'Nuit du dimanche 17 au lundi 18 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré.',items:[]},
+ {id:'wtt',sport:'Ping-pong',name:'WTT Champions',sub:'Jour 1',date:'2027-01-19',day:'19 janv.',place:'Asie, ville à confirmer',night:'Mardi 19 janvier, décalage horaire asiatique',info:'Horaires annoncés avec le tableau',tba:"Le tableau n'est pas encore tiré. Les matchs s'enchaînent sur chaque table : on suit le direct pour t'appeler au bon moment.",items:[]},
+ {id:'336',sport:'MMA',name:'UFC 336',sub:'UFC 336',date:'2027-01-30',day:'30 janv.',place:'Scotiabank Arena, Toronto',night:'Nuit du samedi 30 au dimanche 31 janvier',info:'Carte principale vers 03:00, heure de Paris',items:[
+  {a:'Joshua Van',b:'Manel Kape',r:'Combat principal · titre des mouches',t:'2027-01-31T05:55:00+01:00'},
+  {a:'Carlos Prates',b:'Michael Morales',r:'Co-main · titre intérimaire des mi-moyens',t:'2027-01-31T05:15:00+01:00'},
+  {a:'Lance Gibson Jr.',b:'Michael Johnson',r:'Légers',t:'2027-01-31T04:40:00+01:00'},
+  {a:'Tanner Boser',b:'José Montanha',r:'Lourds',t:'2027-01-31T04:05:00+01:00'},
+  {a:'Marc-André Barriault',b:'Tresean Gore',r:'Moyens',t:'2027-01-31T03:30:00+01:00'},
+  {a:'Gable Steveson',b:'Terrance Chatman',r:'Lourds',t:'2027-01-31T02:30:00+01:00'},
+  {a:'Serhiy Sidey',b:'Louis Lee Scott',r:'Coqs',t:'2027-01-31T01:55:00+01:00'},
+  {a:'Cam Nelson',b:'Sean Clancy Jr.',r:'Mi-moyens',t:'2027-01-31T01:20:00+01:00'},
+  {a:'Julien Leblanc',b:'Vlasto Čepo',r:'Moyens',t:'2027-01-31T00:45:00+01:00'}]}
+];
+const SPORTS=['Tout','MMA','Boxe','Tennis','Ping-pong'];
+const unit=e=>e.sport==='MMA'||e.sport==='Boxe'?['combat','combats']:['match','matchs'];
+const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'Toutes les cartes, tous les sports, sans engagement',p:'2,99 €'},{k:'year',n:"À l'année",d:'Soit 1,67 € par mois',p:'19,99 €'}];
+const MODES={call:{n:'Appel',d:"Ton téléphone sonne comme un vrai appel. C'est ce qui réveille le mieux, et ça passe le mode Concentration si notre numéro est en favori."},notif:{n:'Notification',d:"Une alerte s'affiche sur ton écran. Plus discret, mais elle reste muette en mode silencieux. Sur iPhone, ajoute Tunnel à l'écran d'accueil pour la recevoir."}};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HM=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+const hm=d=>HM.format(d);
+const last=n=>n.split(' ').filter(w=>w!=='Jr.').slice(-1)[0];
+const vs=f=>`${last(f.a)} vs ${last(f.b)}`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const desk=()=>matchMedia('(min-width: 900px)').matches;
+const CHEV='<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON={
+ aff:'<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="3.5" y="5" width="19" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10.5h19M8.5 3v4M17.5 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ rev:'<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="14" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 9.5V14l3 2M4.5 6.5l3-2.5M21.5 6.5l-3-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ cpt:'<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="9.5" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 22c1.2-4 4.4-6 8.2-6s7 2 8.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'};
+const TABS=[['aff','Affiches'],['rev','Mes réveils'],['cpt','Compte']];
+
+const S={tel:'',sp:0,ev:null,on:new Set(),watch:new Set(),mins:10,mode:'call',free:null,plan:null,tab:'aff',pending:null};
+const itemOf=key=>{const[e,i]=key.split(':');const ev=EV.find(x=>x.id===e);return{ev,f:ev.items[+i],i:+i}};
+const callAt=f=>new Date(new Date(f.t).getTime()-S.mins*6e4);
+const modeWord=()=>S.mode==='call'?'Appel':'Notif';
+const evById=id=>EV.find(x=>x.id===id);
+
+/* ---------- Ressort (Apple : amortissement 1 = pas de rebond ; on repart toujours de la valeur affichée) ---------- */
+class Spring{
+ constructor(x,apply,{response=.36,damping=1}={}){this.x=x;this.v=0;this.to=x;this.apply=apply;this.k=(2*Math.PI/response)**2;this.c=4*Math.PI*damping/response;this.raf=0;this.done=null;apply(x)}
+ set(x){cancelAnimationFrame(this.raf);this.raf=0;this.x=this.to=x;this.v=0;this.apply(x)}
+ go(to,v,done){this.to=to;if(v!=null)this.v=v;this.done=done||null;if(reduce){this.set(to);done&&done();return}if(!this.raf){this.t=performance.now();this.raf=requestAnimationFrame(this.step)}}
+ step=t=>{const dt=Math.min((t-this.t)/1000,1/30);this.t=t;for(let i=0;i<4;i++){const h=dt/4,a=-this.k*(this.x-this.to)-this.c*this.v;this.v+=a*h;this.x+=this.v*h}
+  this.apply(this.x);
+  if(Math.abs(this.x-this.to)<.4&&Math.abs(this.v)<10){this.x=this.to;this.v=0;this.apply(this.x);this.raf=0;const d=this.done;this.done=null;d&&d();return}
+  this.raf=requestAnimationFrame(this.step)}
+}
+const project=(v,d=.998)=>v/1000*d/(1-d);
+const rubber=(o,dim,c=.55)=>o*dim*c/(dim+c*Math.abs(o));
+function tracker(){const h=[];return{add(p,t){h.push({p,t});if(h.length>6)h.shift()},vel(){if(h.length<2)return 0;const a=h[0],b=h[h.length-1],dt=(b.t-a.t)/1000;return dt>0?(b.p-a.p)/dt:0},reset(){h.length=0}}}
+
+/* ---------- Connexion ---------- */
+const digits=v=>v.replace(/\D/g,'').replace(/^33/,'').replace(/^0/,'');
+const okPhone=v=>/^[1-9]\d{8}$/.test(digits(v));
+const pretty=v=>('0'+digits(v)).replace(/(\d{2})(?=\d)/g,'$1 ');
+$('#phone').addEventListener('input',e=>{const ok=okPhone(e.target.value);$('#bSend').disabled=!ok;$('#phErr').hidden=ok||digits(e.target.value).length<9;});
+let resendT=0;
+$('#fLogin').addEventListener('submit',e=>{e.preventDefault();if(!okPhone($('#phone').value))return;S.tel=pretty($('#phone').value);
+ const b=$('#bSend');b.innerHTML='<span class="spin"></span>';b.disabled=true;
+ setTimeout(()=>{b.textContent='Recevoir le code';b.disabled=false;$('#vLogin').hidden=true;$('#vCode').hidden=false;$('#sentTo').textContent=`Envoyé au ${S.tel}.`;$('#otp').value='';$('#bVerify').disabled=true;$('#otp').focus();startResend();},600);});
+function startResend(){let n=30;const b=$('#bResend');b.disabled=true;clearInterval(resendT);resendT=setInterval(()=>{n--;b.textContent=n>0?`Renvoyer le code dans ${n} s`:'Renvoyer le code';if(n<=0){b.disabled=false;clearInterval(resendT)}},1000)}
+$('#bResend').addEventListener('click',()=>{toast('Nouveau code envoyé');startResend()});
+$('#bEdit').addEventListener('click',()=>{$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').focus()});
+$('#otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('#bVerify').disabled=e.target.value.length<6;if(e.target.value.length===6)$('#fCode').requestSubmit()});
+$('#fCode').addEventListener('submit',e=>{e.preventDefault();if($('#otp').value.length<6)return;clearInterval(resendT);$('#vCode').hidden=true;$('#vApp').hidden=false;S.ev=S.ev||EV[0].id;renderAll();if(desk())renderDet();});
+
+/* ---------- App ---------- */
+function renderNav(){const h=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('');$('#tabbar').innerHTML=h;$('.snav').innerHTML=h}
+function renderChips(){$('#chips').innerHTML=SPORTS.map((o,i)=>`<button data-sp="${i}" aria-pressed="${S.sp===i}">${o}</button>`).join('')}
+const evCount=ev=>ev.items.filter((_,i)=>S.on.has(ev.id+':'+i)).length;
+function renderList(){
+ const list=EV.filter(e=>S.sp===0||e.sport===SPORTS[S.sp]).sort((a,b)=>a.date.localeCompare(b.date));
+ $('#freeBanner').hidden=!!(S.free||S.plan);
+ $('#evList').innerHTML=list.length?`<div class="grp">${list.map(e=>{const n=evCount(e),has=e.items.length;
+   return `<button class="row" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}><span class="tx"><span class="t1">${esc(has?vs(e.items[0]):e.name)}</span><span class="t2">${esc(has?`${e.name} · ${e.items.length} ${unit(e)[1]}`:`${e.sport} · ${e.sub}`)}</span></span><span class="tr">${esc(e.day)}${n?`<b>${n} réveil${n>1?'s':''}</b>`:S.watch.has(e.id)?'<b>suivi</b>':''}</span>${CHEV}</button>`}).join('')}</div><p class="foot">Affiches réelles. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.</p>`
+  :`<div class="empty"><b>Aucune affiche ${esc(SPORTS[S.sp])} pour l'instant</b>Elle apparaîtra ici dès qu'elle sera annoncée.</div>`;
+}
+function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant</span>${CHEV}</button></div>`}
+function renderDet(){
+ const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
+ $('#nbT').textContent=e.items.length?e.name:`${e.name} · ${e.sub}`;
+ let h=`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.items.length?'':esc(e.sub)+'<br>'}${esc(e.place)}<br>${esc(e.night)}<br>${esc(e.info)}</p>${wakeRow()}`;
+ if(!e.items.length){
+  h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Pas encore publié</b>${esc(e.tba)}</p><div class="row"><span class="tx"><span class="t1">Me prévenir à sa sortie</span><span class="t2">Une notification dès que les ${uN} sont connus</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir à la sortie du programme"></button></div></div>`;
+ }else{
+  h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).sort((x,y)=>new Date(y.f.t)-new Date(x.f.t)).map(({f,i})=>{const k=e.id+':'+i,on=S.on.has(k);
+   return `<div class="row"><span class="tx"><span class="t1">${esc(f.a)} vs ${esc(f.b)}</span><span class="t2">${esc(f.r)}</span></span><span class="tr num">${on?`<b>${modeWord()} ${hm(callAt(f))}</b>`:''}≈ ${hm(new Date(f.t))}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
+  <p class="foot">0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.${e.note?' '+esc(e.note):''}</p>`;
+ }
+ $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');
+}
+function renderRev(){
+ const keys=[...S.on].map(itemOf).sort((a,b)=>new Date(a.f.t)-new Date(b.f.t));
+ if(!keys.length){$('#revList').innerHTML=`<div class="empty"><b>Aucun réveil pour l'instant</b>Va dans Affiches et active le combat ou le match que tu ne veux pas rater.</div>`;return}
+ const by={};keys.forEach(x=>(by[x.ev.id]=by[x.ev.id]||{ev:x.ev,l:[]}).l.push(x));
+ $('#revList').innerHTML=Object.values(by).map(g=>`<p class="hd">${esc(g.ev.name)} · ${esc(g.ev.day)}</p><div class="grp">${g.l.map(({ev,f,i})=>`<div class="row"><span class="tx"><span class="t1">${esc(vs(f))}</span><span class="t2">Début ≈ <span class="num">${hm(new Date(f.t))}</span></span></span><span class="tr num"><b style="font-size:17px">${hm(callAt(f))}</b>${S.mode==='call'?'appel':'notif'}</span><button class="sw" role="switch" aria-checked="true" data-k="${ev.id}:${i}" aria-label="Désactiver ce réveil"></button></div>`).join('')}</div>`).join('')+`<p class="foot">${S.mode==='call'?"Enregistre le numéro de Tunnel en favori : en mode Concentration, l'iPhone laisse passer les appels des favoris. Le mode silencieux, lui, coupe la sonnerie.":"Les notifications restent muettes en mode silencieux. Pour être sûr de te réveiller, choisis plutôt l'appel."}</p>`;
+}
+function planLabel(){if(S.plan){const p=PLANS.find(x=>x.k===S.plan);return p.n+' · '+p.p}return S.free?'Nuit offerte utilisée':'Première nuit offerte'}
+function renderCpt(){
+ $('#cptBody').innerHTML=`<p class="hd">Toi</p><div class="grp">
+  <div class="row"><span class="tx"><span class="t1">Numéro</span></span><span class="tr num">${esc(S.tel||'—')}</span></div>
+  <div class="row"><span class="tx"><span class="t1">Formule</span></span><span class="tr">${esc(planLabel())}</span></div></div>
+  <p class="hd">Réveil</p><div class="grp">
+  <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Type de réveil</span></span><span class="tr">${MODES[S.mode].n}</span>${CHEV}</button>
+  <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Combien de minutes avant</span></span><span class="tr num">${S.mins} min</span>${CHEV}</button>
+  <button class="row" id="cpNum"><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Attribué au lancement. À mettre en favori.</span></span><span class="tr">Bientôt</span></button></div>
+  <p class="hd">Abonnement</p><div class="grp">
+  <button class="row" data-sheet="pay"><span class="tx"><span class="t1">${S.plan?'Changer de formule':'Voir les formules'}</span></span>${CHEV}</button>
+  <a class="row" href="#resilier"><span class="tx"><span class="t1">Résilier mon abonnement</span></span>${CHEV}</a></div>
+  <div class="grp" style="margin-top:24px"><a class="row" href="#cgv"><span class="tx"><span class="t1">Conditions et confidentialité</span></span>${CHEV}</a>
+  <button class="row" id="bOut"><span class="tx"><span class="t1" style="color:var(--red)">Se déconnecter</span></span></button></div>`;
+}
+function renderAll(){renderNav();renderChips();renderList();renderRev();renderCpt();if(S.ev&&(desk()||$('#det').classList.contains('open')))renderDet()}
+
+/* ---------- Navigation empilée (mobile) : l'écran entre par la droite et repart par la droite ---------- */
+const det=$('#det');let W=innerWidth;
+const spD=new Spring(W,x=>{det.style.transform=`translateX(${x}px)`},{response:.38});
+function openDet(id){S.ev=id;renderDet();if(desk()){renderList();return}det.scrollTop=0;W=innerWidth;det.classList.add('open');if(spD.x>=W-1)spD.set(W);spD.go(0)}
+function closeDet(v=0){W=innerWidth;spD.go(W,v,()=>det.classList.remove('open'))}
+$('#bBack').addEventListener('click',()=>closeDet());
+{let drag=false,ox=0;const tr=tracker();
+ det.addEventListener('pointerdown',e=>{if(desk()||e.clientX>28)return;drag=true;ox=e.clientX-spD.x;det.setPointerCapture(e.pointerId);tr.reset();tr.add(e.clientX,e.timeStamp)});
+ det.addEventListener('pointermove',e=>{if(!drag)return;let x=e.clientX-ox;if(x<0)x=-rubber(-x,W);spD.set(x);tr.add(e.clientX,e.timeStamp)});
+ const end=()=>{if(!drag)return;drag=false;const v=tr.vel(),p=spD.x+project(v);if(p>W/2)closeDet(v);else spD.go(0,v)};
+ det.addEventListener('pointerup',end);det.addEventListener('pointercancel',end);}
+det.addEventListener('scroll',()=>$('#nb').classList.toggle('sc',det.scrollTop>40),{passive:true});
+addEventListener('resize',()=>{if(!desk()&&!det.classList.contains('open'))spD.set(innerWidth)});
+
+/* ---------- Feuille (bottom sheet) : elle suit le doigt, et la vitesse du geste décide ---------- */
+const sheet=$('#sheet'),scrim=$('#scrim');let H=400;
+const spS=new Spring(800,y=>{sheet.style.transform=`translateY(${Math.max(y,-40)}px)`;scrim.style.opacity=Math.max(0,Math.min(1,1-y/H))},{response:.34});
+function openSheet(kind){fillSheet(kind);sheet.style.visibility=scrim.style.visibility='visible';H=sheet.offsetHeight;if(!spS.raf&&spS.x>0)spS.set(H+20);sheet.classList.add('up');spS.go(0);setTimeout(()=>sheet.querySelector('h2')?.focus?.(),50)}
+function closeSheet(v=0){sheet.classList.remove('up');spS.go(H+20,v,()=>{if(!sheet.classList.contains('up')){sheet.style.visibility=scrim.style.visibility='hidden';S.pending=null}})}
+scrim.addEventListener('click',()=>closeSheet());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('up'))closeSheet()});
+{let drag=false,oy=0;const tr=tracker(),g=$('#grab');
+ g.addEventListener('pointerdown',e=>{drag=true;oy=e.clientY-spS.x;g.setPointerCapture(e.pointerId);tr.reset();tr.add(e.clientY,e.timeStamp)});
+ g.addEventListener('pointermove',e=>{if(!drag)return;let y=e.clientY-oy;if(y<0)y=-rubber(-y,H);spS.set(y);tr.add(e.clientY,e.timeStamp)});
+ const end=()=>{if(!drag)return;drag=false;const v=tr.vel(),p=spS.x+project(v);if(p>H/2)closeSheet(v);else spS.go(0,v)};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);}
+let payPlan='one';
+function fillSheet(kind){
+ const b=$('#shBody');
+ if(kind==='wake'){b.innerHTML=`<h2 id="shT" tabindex="-1">Comment on te réveille&nbsp;?</h2>
+  <div class="grp">${Object.entries(MODES).map(([k,m])=>`<button class="row" role="radio" aria-checked="${S.mode===k}" data-mode="${k}"><span class="ck"></span><span class="tx"><span class="t1">${m.n}</span><span class="t2">${m.d}</span></span></button>`).join('')}</div>
+  <p class="lbl">Combien de minutes avant</p>
+  <div class="seg">${[5,10,15,30].map(m=>`<button data-m="${m}" aria-pressed="${S.mins===m}">${m} min</button>`).join('')}</div>
+  <p class="sub">S'applique à tous tes réveils. Si la soirée prend de l'avance ou du retard, l'heure suit.</p><button class="btn" data-close>OK</button>`;return}
+ const pe=S.pending?itemOf(S.pending).ev:evById(S.ev)||EV[0];const used=S.free&&S.pending&&pe.id!==S.free;const uN=unit(pe)[1];
+ b.innerHTML=`<h2 id="shT" tabindex="-1">${used?'Ta nuit offerte est déjà prise':'Choisis ta formule'}</h2><p class="sub">${used?`Tu l'as utilisée sur ${esc(evById(S.free).name)}. Pour ${esc(pe.name)}, choisis une formule.`:'Sans engagement. Si notre réveil ne part pas, on te rembourse.'}</p>
+  <div class="grp">${PLANS.map(p=>`<button class="row" role="radio" aria-checked="${payPlan===p.k}" data-plan="${p.k}"><span class="ck"></span><span class="tx"><span class="t1">${p.n}</span><span class="t2">${p.k==='one'?`Tous les ${uN} de ${esc(pe.name)}${pe.items.length?'':', '+esc(pe.sub)}`:p.d}</span></span><span class="pp num">${p.p}</span></button>`).join('')}</div>
+  <div class="ph">Bouton Apple Pay / Google Pay (Stripe Express Checkout)</div>
+  <label class="chk"><input type="checkbox" id="ok2"><span>J'accepte les <a href="#cgv">conditions de vente</a> et je demande que le service démarre tout de suite&nbsp;: une fois le réveil passé, il n'y a plus de délai de rétractation.</span></label>
+  <button class="btn" id="bPay" disabled>Payer ${PLANS.find(p=>p.k===payPlan).p}</button><p class="fine">Maquette&nbsp;: aucun paiement n'est encaissé.</p>`;
+}
+sheet.addEventListener('click',e=>{
+ const md=e.target.closest('[data-mode]');if(md){S.mode=md.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x===md));renderAll();return}
+ const m=e.target.closest('[data-m]');if(m){S.mins=+m.dataset.m;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===m));renderAll();return}
+ const p=e.target.closest('[data-plan]');if(p){payPlan=p.dataset.plan;$$('[data-plan]').forEach(x=>x.setAttribute('aria-checked',x===p));$('#bPay').textContent='Payer '+PLANS.find(x=>x.k===payPlan).p;return}
+ if(e.target.closest('[data-close]'))closeSheet();
+ if(e.target.closest('#bPay')){const b=$('#bPay');b.disabled=true;b.innerHTML='<span class="spin"></span>';setTimeout(()=>{const k=S.pending;S.pending=null;
+   if(payPlan==='one'&&k){S.paid=S.paid||new Set();S.paid.add(itemOf(k).ev.id)}else if(payPlan!=='one')S.plan=payPlan;
+   if(k)S.on.add(k);closeSheet();renderAll();toast(k?`Carte débloquée · ${modeWord().toLowerCase()} à ${hm(callAt(itemOf(k).f))}`:'Formule activée')},1000)}
+});
+sheet.addEventListener('change',e=>{if(e.target.id==='ok2')$('#bPay').disabled=!e.target.checked});
+
+/* ---------- Actions ---------- */
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function unlocked(evId){return S.plan||(S.paid&&S.paid.has(evId))}
+function toggle(k,btn){
+ if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');setTimeout(renderAll,180);toast('Réveil retiré');return}
+ const {ev,f}=itemOf(k);
+ if(!unlocked(ev.id)){if(!S.free)S.free=ev.id;else if(S.free!==ev.id){S.pending=k;payPlan='one';openSheet('pay');return}}
+ S.on.add(k);btn&&btn.setAttribute('aria-checked','true');
+ if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+ setTimeout(renderAll,180);toast(`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${hm(callAt(f))}`);
+}
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const tab=t.closest('[data-tab]');if(tab){S.tab=tab.dataset.tab;['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!==S.tab);renderAll();scrollTo(0,0);return}
+ const o=t.closest('[data-sp]');if(o){S.sp=+o.dataset.sp;renderChips();renderList();return}
+ const ev=t.closest('[data-ev]');if(ev){openDet(ev.dataset.ev);return}
+ const w=t.closest('[data-watch]');if(w){const id=w.dataset.watch,on=!S.watch.has(id);on?S.watch.add(id):S.watch.delete(id);w.setAttribute('aria-checked',on);setTimeout(renderAll,180);toast(on?'On te prévient dès que le programme sort':'Alerte retirée');return}
+ const sw=t.closest('.sw[data-k]');if(sw){toggle(sw.dataset.k,sw);return}
+ const sh=t.closest('[data-sheet]');if(sh&&!sheet.contains(sh)){if(sh.dataset.sheet==='pay')payPlan='month';openSheet(sh.dataset.sheet);return}
+ if(t.closest('#cpNum')){toast('Le numéro sera attribué au lancement');return}
+ if(t.closest('#bOut')){reset();return}
+});
+/* retour visuel dès le toucher, avant le relâchement */
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('.sw'))r.classList.add('press')});
+['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,()=>$$('.row.press').forEach(r=>r.classList.remove('press')),true));
+
+function reset(){Object.assign(S,{tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
+if(/[?&]demo/.test(location.search))$('#tw').hidden=false;
+$('#twb').addEventListener('click',()=>{const on=$('#tw').classList.toggle('on');$('#twb').setAttribute('aria-expanded',on)});
+$('#tw').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;const k=b.dataset.tw;
+ if(k==='used'){S.free='dal';S.plan=null;toast('Nuit offerte : déjà prise sur UFC Dallas')}
+ if(k==='sub'){S.plan='month';toast('Abonné au mois')}
+ if(k==='reset'){reset()}
+ $('#tw').classList.remove('on');if(!$('#vApp').hidden)renderAll()});
+}
+</script>
+</body>
+</html>
