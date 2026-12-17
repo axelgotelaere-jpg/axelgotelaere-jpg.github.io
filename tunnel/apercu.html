@@ -172,7 +172,7 @@ button.poster:active{transform:scale(.985)}
 /* v8 · photos réelles (Unsplash, sans personne reconnaissable) et style plus sobre */
 .poster{background:#0b0d16;padding:0;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
 .poster::after{background:linear-gradient(180deg,rgba(9,11,19,0) 0%,rgba(9,11,19,.18) 28%,rgba(9,11,19,.8) 58%,#0b0d16 96%);z-index:0}
-.poster .ph{position:absolute;inset:0;width:100%;height:100%;margin:0!important;object-fit:cover;object-position:center 35%;z-index:-1;filter:saturate(.9) contrast(1.05)}
+.poster .pimg{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover;object-position:center 35%;z-index:-1;filter:saturate(.9) contrast(1.05)}
 .poster>.in2{position:relative;z-index:1;padding:150px 18px 16px}.poster.sm>.in2{padding-top:110px}
 .poster .kick{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(242,239,233,.78)}
 .poster .kick i{display:none}.poster.off .kick i{display:block;background:var(--red)}
@@ -482,7 +482,7 @@ function photoKey(e){const c=String(e.city||'')+' '+String(e.place||'');for(cons
  return e.sport==='Boxe'?'gloves':e.sport==='MMA'?(orgOf(e)==='ufc'||orgOf(e)==='pfl'?'arena':'ring'):'arena'}
 const imgUrl=(k,w)=>`https://images.unsplash.com/${PHOTOS[k].id}?w=${w}&q=60&auto=format&fit=crop`;
 function photoTag(e,big){const k=photoKey(e);return big
- ?`<img class="ph" src="${imgUrl(k,800)}" srcset="${imgUrl(k,600)} 600w, ${imgUrl(k,1000)} 1000w, ${imgUrl(k,1600)} 1600w" sizes="(min-width:900px) 760px, 100vw" alt="" decoding="async" fetchpriority="high">`
+ ?`<img class="pimg" src="${imgUrl(k,800)}" srcset="${imgUrl(k,600)} 600w, ${imgUrl(k,1000)} 1000w, ${imgUrl(k,1600)} 1600w" sizes="(min-width:900px) 760px, 100vw" alt="" decoding="async" fetchpriority="high">`
  :`<span class="th" aria-hidden="true"><img src="${imgUrl(k,120)}" srcset="${imgUrl(k,120)} 1x, ${imgUrl(k,240)} 2x" alt="" loading="lazy" decoding="async"></span>`}
 const CREDITS=()=>`Photos&nbsp;: ${Object.values(PHOTOS).map(p=>`<a href="https://unsplash.com/photos/${p.u}" target="_blank" rel="noopener">${esc(p.by)}</a>`).join(', ')} sur Unsplash.`;
 const mainOf=e=>e.items[0]||null;
