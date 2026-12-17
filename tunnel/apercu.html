@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tunnel</title>
+<meta name="description" content="Tunnel t'appelle ou t'envoie une notification quelques minutes avant ton combat, même en pleine nuit. MMA pour le lancement ; boxe, tennis et ping-pong bientôt.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<meta property="og:url" content="https://axelgotelaere-jpg.github.io/tunnel/">
+<meta property="og:title" content="Tunnel · Paul vs Doumbé offert le 24 décembre">
+<meta property="og:description" content="On t'appelle avant le combat principal. Gratuit pour le lancement.">
+<meta property="og:image" content="https://axelgotelaere-jpg.github.io/tunnel/og-lancement.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Affiche Tunnel : Paul contre Doumbé, jeudi 24 décembre, gratuit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1220">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Tunnel">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* Tunnel — app web. Police système (comme une vraie app iPhone), fond Nuit, un seul accent rouge. Pas de police externe : rien à déclarer côté RGPD. */
+:root{color-scheme:dark;--bg:#0E1220;--row:#171C2C;--row2:#222842;--sep:rgba(242,239,233,.1);--ink:#F2EFE9;--mute:rgba(242,239,233,.58);--red:#FF4B3E;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.big{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:var(--red);color:#0E1220;font-weight:600;transition:transform .1s ease-out,opacity .15s}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.35;transform:none;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.auth{min-height:100dvh;display:grid;place-items:center;padding:calc(24px + var(--top)) 20px calc(24px + var(--bot))}
+.auth .in{width:100%;max-width:400px}
+.mark{width:56px;height:56px;display:block;margin-bottom:28px}
+.auth .lead{margin-top:10px;color:var(--mute);font-size:17px;line-height:1.45}
+.tel{display:flex;align-items:center;margin-top:28px;min-height:58px;background:var(--row);border-radius:14px;border:1px solid transparent;transition:border-color .15s}
+.tel:focus-within{border-color:var(--red)}
+.tel span{padding:0 4px 0 16px;color:var(--mute);font-size:20px}
+.tel input{flex:1;height:56px;padding:0 16px 0 6px;border:0;background:none;font-size:20px;outline:none}
+.code{display:block;width:100%;margin-top:28px;height:64px;padding:0 0 0 .6em;border-radius:14px;border:1px solid transparent;background:var(--row);font-size:30px;letter-spacing:.6em;text-align:center;outline:none}
+.code:focus{border-color:var(--red)}
+.auth .err{margin-top:10px;font-size:15px;color:var(--red)}
+.auth .btn{margin-top:16px}
+.auth .note{margin-top:20px;font-size:15px;color:var(--mute);line-height:1.45}
+.auth .note .lnch{display:block;margin-bottom:6px;color:var(--ink);font-weight:600}
+.auth .link{margin-top:14px;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.auth .link[disabled]{color:var(--mute);text-decoration:none;cursor:default}
+.legal{margin-top:40px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.legal a{color:inherit}
+.demo{margin-top:12px;font-size:13px;color:var(--mute)}
+</style>
+<main class="auth" id="vLogin">
+  <form class="in" id="fLogin" novalidate>
+    <svg class="mark" viewBox="36 28 184 200" aria-hidden="true"><path fill="#F2EFE9" d="M36,228 V120 A92,92 0 0 1 220,120 V228 H194 V120 A66,66 0 0 0 62,120 V228 Z"/><path fill="#FF4B3E" d="M94.32,139.36 L123.30,147.12 L119.68,160.64 L90.70,152.88 Z M132.70,147.12 L161.68,139.36 L165.30,152.88 L136.32,160.64 Z"/></svg>
+    <h1 class="big">Ton numéro</h1>
+    <p class="lead">On t'envoie un code par SMS. C'est aussi ce numéro qu'on appelle quand ton combat ou ton match arrive.</p>
+    <label class="tel"><span>+33</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></label>
+    <p class="err" id="phErr" hidden>Il manque des chiffres. Exemple&nbsp;: 6 12 34 56 78.</p>
+    <button class="btn" id="bSend" disabled>Recevoir le code</button>
+    <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé est offert à tout le monde le 24&nbsp;décembre. Si c'est ta première soirée, elle compte comme ta nuit offerte.</b> Ta première nuit est offerte sans carte bancaire, puis 0,99&nbsp;€ la carte du jour ou 2,99&nbsp;€ par mois.</p>
+    <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
+  </form>
+</main>
+
+<main class="auth" id="vCode" hidden>
+  <form class="in" id="fCode" novalidate>
+    <h1 class="big">Le code</h1>
+    <p class="lead" id="sentTo">Envoyé au 06 12 34 56 78.</p>
+    <input class="code num" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code à 6 chiffres" placeholder="······">
+    <p class="demo">Démo&nbsp;: n'importe quel code à 6 chiffres passe.</p>
+    <button class="btn" id="bVerify" disabled>Valider</button>
+    <button type="button" class="link" id="bResend" disabled>Renvoyer le code dans 30 s</button><br>
+    <button type="button" class="link" id="bEdit">Changer de numéro</button>
+  </form>
+</main>
+
+<style>
+.app{min-height:100dvh}
+.side{display:none}
+.tab{padding:calc(12px + var(--top)) 16px calc(100px + var(--bot))}
+.tab>.big{padding:8px 4px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 15px;border-radius:999px;background:var(--row);font-size:15px;font-weight:500;transition:background .15s,transform .1s}
+.chips button:active{transform:scale(.96)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hd{margin:24px 4px 8px;font-size:15px;font-weight:600;color:var(--mute)}
+.grp{background:var(--row);border-radius:14px;overflow:hidden}
+.row{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;transition:background .12s}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+button.row:active,a.row:active,.row.press{background:var(--row2)}
+a.row{color:inherit;text-decoration:none}
+.row .tx{flex:1}
+.row .t1{display:block;font-weight:600;font-size:17px;line-height:1.25}
+.row .t2{display:block;margin-top:2px;font-size:14px;color:var(--mute)}
+.row .tr{flex:none;text-align:right;font-size:15px;color:var(--mute)}
+.row .tr b{display:block;color:var(--red);font-weight:600;font-size:13px}
+.chev{flex:none;width:8px;height:14px;opacity:.4}
+.foot{margin:10px 4px 0;font-size:13px;color:var(--mute);line-height:1.4}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);font-size:15px;line-height:1.45}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.sw{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:rgba(242,239,233,.16);transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,.7,.4,1)}
+.sw[aria-checked=true]{background:var(--red)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.sw:active::after{width:32px}.sw[aria-checked=true]:active::after{transform:translateX(15px)}
+.banner{display:flex;gap:12px;align-items:center;margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--row);font-size:15px;line-height:1.35}
+.banner i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.banner>span{flex:1}
+.banner.lb{width:100%;text-align:left;background:linear-gradient(90deg,rgba(255,75,62,.16),var(--row) 70%);transition:transform .1s}
+.banner.lb:active{transform:scale(.98)}
+.banner.lb b{color:var(--red)}
+.banner .mini{flex:none;min-height:34px;padding:0 14px;border-radius:999px;background:var(--red);color:var(--bg);font-weight:600;font-size:15px}
+.row.soon .t1,.row.soon .t2{opacity:.45}
+/* Affiche maison : visuel 100 % fait maison (aucune photo sans autorisation) */
+.poster{position:relative;display:block;width:100%;overflow:hidden;border-radius:18px;padding:18px 18px 16px;text-align:left;color:var(--ink);
+ background:var(--row);background:linear-gradient(155deg,color-mix(in srgb,var(--tint) 42%,transparent) -8%,transparent 58%),var(--row);transition:transform .1s ease-out}
+button.poster:active{transform:scale(.985)}
+.poster::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 2px,transparent 2px 15px)}
+.poster>*{position:relative;z-index:1}
+.poster .kick{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tint)}
+.poster .kick i{width:7px;height:7px;border-radius:50%;background:var(--tint)}
+.poster .ttl{display:block;margin-top:8px;font-size:40px;line-height:.92;font-weight:800;letter-spacing:-.025em;text-transform:uppercase;font-stretch:condensed;overflow-wrap:anywhere}
+.poster .sub{margin-top:8px;font-size:15px;line-height:1.4;color:var(--mute)}
+.poster .foot2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.cd{display:inline-flex;align-items:baseline;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.3);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd small{font-size:13px;font-weight:600;color:var(--mute)}
+.cd.live{background:var(--red);color:var(--bg)}.cd.live small{color:inherit}
+.poster .go{font-size:15px;font-weight:600;color:var(--tint);white-space:nowrap}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin-top:18px}
+.vs .fx{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.ini{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:rgba(0,0,0,.28);border:2px solid var(--tint);font-weight:800;font-size:22px;letter-spacing:.02em;overflow:hidden}
+.ini img{width:100%;height:100%;object-fit:cover}
+.vs .fn{display:block;font-size:13px;line-height:1.15;color:var(--mute)}
+.vs .ln{display:block;margin-top:2px;font-size:19px;line-height:1.02;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);font-stretch:condensed;overflow-wrap:anywhere}
+.vs .x{align-self:center;margin-top:-26px;font-size:17px;font-weight:900;font-style:italic;color:var(--tint)}
+.poster.sm .ttl{font-size:30px}.poster.sm .ini{width:52px;height:52px;font-size:18px}.poster.sm .vs .ln{font-size:16px}.poster.sm .vs .x{margin-top:-18px}
+.flag{display:inline-block;flex:none;width:20px;height:15px;border-radius:2px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.14);object-fit:cover}
+.vs .fn .flag{margin-right:4px}
+.t1 .flag{margin-right:6px}.t1 .vsw{margin:0 4px;color:var(--mute);font-weight:500}
+.dt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:50px;border-radius:11px;background:var(--row2);background:color-mix(in srgb,var(--tint) 20%,transparent);color:var(--tint)}
+.dt b{font-size:20px;line-height:1;font-weight:800;color:var(--ink)}.dt small{margin-top:2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.row.soon .dt{filter:grayscale(1);opacity:.5}
+.hero{margin:4px 0 6px}
+.frise{position:relative;height:96px;margin:0 6px}
+.frise .ax{position:absolute;left:0;right:0;top:44px;height:2px;border-radius:2px;background:var(--row2)}
+.frise .tk{position:absolute;top:40px;width:1px;height:10px;background:var(--sep)}
+.frise .hl{position:absolute;top:54px;transform:translateX(-50%);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.frise .dot{position:absolute;top:45px;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--mute)}
+.frise .dot.mn{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--tint);box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 25%,transparent)}
+.frise .lb{position:absolute;top:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.frise .lb span{color:var(--mute);font-weight:500}
+.frise .al{position:absolute;top:72px;padding:2px 8px;border-radius:999px;background:var(--red);color:var(--bg);font-size:12px;font-weight:700;white-space:nowrap}
+.frise .am{position:absolute;top:36px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--red)}
+.frise .al::first-letter{text-transform:uppercase}
+.frise .now{position:absolute;top:30px;width:2px;height:30px;background:var(--ink);border-radius:2px}
+.frisecard{padding:14px 12px 4px}
+@media(min-width:900px){.poster .ttl{font-size:52px}.ini{width:84px;height:84px;font-size:28px}.vs .ln{font-size:24px}}
+/* v8 · photos réelles (Unsplash, sans personne reconnaissable) et style plus sobre */
+.poster{background:#0b0d16;padding:0;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.poster::after{background:linear-gradient(180deg,rgba(9,11,19,.15) 0%,rgba(9,11,19,.45) 38%,rgba(9,11,19,.93) 78%,#0b0d16 100%);z-index:0}
+.poster .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:saturate(.85) contrast(1.05)}
+.poster>.in2{position:relative;z-index:1;padding:20px 18px 16px}
+.poster .kick{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(242,239,233,.78)}
+.poster .kick i{display:none}.poster.off .kick i{display:block;background:var(--red)}
+.poster .ttl{margin-top:6px;font-size:36px;line-height:.95;font-weight:800;letter-spacing:-.015em;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.poster .sub{color:rgba(242,239,233,.72)}
+.vs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(242,239,233,.14)}
+.vs .fx{align-items:flex-start;text-align:left;gap:6px}.vs .fx:last-child{align-items:flex-end;text-align:right}
+.vs .fn{display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(242,239,233,.7)}
+.vs .ln{font-size:22px;letter-spacing:.005em}
+.vs .x{margin:0 0 4px;font-size:13px;font-weight:600;font-style:normal;letter-spacing:.02em;color:rgba(242,239,233,.55)}
+.vs .ini{width:56px;height:56px;border:0}
+.cd{background:rgba(9,11,19,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(242,239,233,.12);font-size:16px}
+.poster .go{color:var(--ink);opacity:.8}
+.poster.sm{min-height:280px}.poster.sm .ttl{font-size:30px}.poster.sm .vs .ln{font-size:18px}
+.th{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--row2)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.row.soon .th{filter:grayscale(1);opacity:.45}
+.credit{margin-top:6px;font-size:12px;color:var(--mute)}.credit a{color:inherit}
+.auth{position:relative;isolation:isolate}
+.auth::before{content:"";position:absolute;inset:0 0 auto 0;height:52vh;z-index:-1;background:url("https://images.unsplash.com/photo-1771909716747-346cb2b09329?w=1200&q=55&auto=format&fit=crop") center 40%/cover no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+@media(min-width:900px){.poster{min-height:380px}.poster .ttl{font-size:56px}.vs .ln{font-size:28px}}
+.row .tr .tg{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.row .tr .tg.of{color:var(--red)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + var(--bot));background:rgba(14,18,32,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-top:1px solid var(--sep)}
+.tabbar button,.side nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:50px;justify-content:center;font-size:11px;font-weight:500;color:var(--mute);letter-spacing:0}
+.tabbar svg,.side svg{width:26px;height:26px}
+.tabbar button[aria-current=page],.side nav button[aria-current=page]{color:var(--red)}
+@media (prefers-reduced-transparency:reduce){.tabbar,.nb{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+<div class="app" id="vApp" hidden>
+  <aside class="side" aria-label="Navigation">
+    <svg class="logo" viewBox="0 0 825 256" role="img" aria-label="Tunnel"><path fill="#F2EFE9" d="M36,228 V120 A92,92 0 0 1 220,120 V228 H194 V120 A66,66 0 0 0 62,120 V228 Z"/><path fill="#FF4B3E" d="M94.32,139.36 L123.30,147.12 L119.68,160.64 L90.70,152.88 Z M132.70,147.12 L161.68,139.36 L165.30,152.88 L136.32,160.64 Z"/><g fill="#F2EFE9"><path transform="translate(304,76) scale(1.0833)" d="M0,0 H76 V24 H50 V96 H26 V24 H0 Z"/><path transform="translate(399.33,76) scale(1.0833)" d="M0,0 H24 V60 A12,12 0 0 0 48,60 V0 H72 V60 A36,36 0 0 1 0,60 Z"/><path transform="translate(492.5,76) scale(1.0833)" d="M0,96 V0 H23 L49,56 V0 H72 V96 H49 L23,40 V96 Z"/><path transform="translate(585.67,76) scale(1.0833)" d="M0,96 V0 H23 L49,56 V0 H72 V96 H49 L23,40 V96 Z"/><path transform="translate(678.83,76) scale(1.0833)" d="M0,0 H64 V21 H24 V37.5 H56 V58.5 H24 V75 H64 V96 H0 Z"/><path transform="translate(759,76) scale(1.0833)" d="M0,0 H24 V75 H60 V96 H0 Z"/></g></svg>
+    <nav class="snav"></nav>
+  </aside>
+
+  <section class="tab" data-t="aff" id="tAff">
+    <div class="lst">
+      <h1 class="big">Affiches</h1>
+      <div class="chips" id="chips"></div>
+      <button id="launchBanner" class="banner lb" hidden><i></i><span id="lbTx"></span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="notifBanner" class="banner" hidden><i></i><span>Les notifications ne sont pas encore activées sur ce téléphone.</span><button class="mini" id="bPush">Activer</button></div>
+      <div id="freeBanner" class="banner"><i></i><span>Ta première nuit est offerte, sans carte bancaire. Active un combat pour l'utiliser.</span></div>
+      <div id="evList"></div>
+    </div>
+<style>
+.det{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);visibility:hidden;touch-action:pan-y}
+.det.open{visibility:visible}
+.nb{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:calc(48px + var(--top));padding:var(--top) 8px 0;background:rgba(14,18,32,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.nb .back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;color:var(--red);font-size:17px}
+.nb .back svg{width:12px;height:20px}
+.nb .ttl{position:absolute;left:50%;transform:translateX(-50%);font-weight:600;font-size:17px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.nb.sc .ttl{opacity:1}
+.det .body{padding:4px 16px calc(110px + var(--bot))}
+.det .meta{margin-top:6px;color:var(--mute);font-size:15px;line-height:1.45}
+.mins{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:17px}
+.mins b{color:var(--red);font-weight:600}
+</style>
+    <div class="det" id="det" aria-label="Programme de la soirée">
+      <div class="nb" id="nb"><button class="back" id="bBack"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Affiches</button><span class="ttl" id="nbT"></span></div>
+      <div class="body" id="detBody"></div>
+    </div>
+  </section>
+
+  <section class="tab" data-t="rev" id="tRev" hidden>
+    <h1 class="big">Mes réveils</h1>
+    <div id="revList"></div>
+  </section>
+
+  <section class="tab" data-t="cpt" id="tCpt" hidden>
+    <h1 class="big">Compte</h1>
+    <div id="cptBody"></div>
+  </section>
+
+  <nav class="tabbar" id="tabbar" aria-label="Onglets"></nav>
+</div>
+
+<style>
+@media(min-width:900px){
+ .app{display:grid;grid-template-columns:240px minmax(0,1fr)}
+ .side{display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100dvh;padding:28px 16px;border-right:1px solid var(--sep)}
+ .side .logo{height:24px;width:auto;margin-left:10px}
+ .side nav{display:grid;gap:2px}
+ .side nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;font-size:16px;color:var(--ink)}
+ .side nav button:hover{background:var(--row)}
+ .side nav button[aria-current=page]{background:var(--row)}
+ .side svg{width:22px;height:22px;color:var(--mute)}.side nav button[aria-current=page] svg{color:var(--red)}
+ .tabbar{display:none}
+ .chips{flex-wrap:wrap;margin:16px 0 0;padding:0}
+ .tab{padding:40px 40px 64px;max-width:760px}
+ #tAff:not([hidden]){display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;max-width:none;padding:0;height:100dvh}
+ #tAff .lst{padding:40px 24px 40px 40px;overflow-y:auto;border-right:1px solid var(--sep)}
+ .det{position:static;transform:none!important;visibility:visible;height:100dvh;z-index:auto}
+ .det .nb .back{display:none}
+ .det .body{padding:8px 40px 64px;max-width:680px}
+}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;visibility:hidden}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;max-height:92dvh;overflow-y:auto;padding:0 20px calc(24px + var(--bot));border-radius:16px 16px 0 0;background:var(--row);transform:translateY(110%);visibility:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.grab{position:sticky;top:0;z-index:1;display:grid;place-items:center;height:28px;margin:0 -20px;background:var(--row);touch-action:none;cursor:grab}
+.grab i{width:36px;height:5px;border-radius:3px;background:rgba(242,239,233,.3)}
+.sheet h2{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;padding-top:4px}
+.sheet .sub{margin-top:8px;color:var(--mute);font-size:15px;line-height:1.45}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:20px;padding:3px;border-radius:12px;background:var(--bg)}
+.seg button{min-height:50px;border-radius:9px;font-weight:600;font-size:17px;line-height:1.1;transition:background .15s}
+.seg small{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.02em}
+.seg button[aria-pressed=true] small{color:var(--red)}
+.tuto{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--bg);font-size:15px;line-height:1.45}
+.tuto b{display:block;font-size:16px;margin-bottom:6px}
+.tuto ol{margin:0;padding-left:20px;color:var(--mute)}
+.tuto li+li{margin-top:4px}
+.tuto li strong{color:var(--ink);font-weight:600}
+.tuto .ic{display:inline-block;width:16px;height:16px;vertical-align:-3px}
+.tuto p{margin-top:8px;color:var(--mute);font-size:14px}
+.tuto a,.tuto button.lk{color:var(--red);font-weight:600;text-decoration:none}
+.seg button[aria-pressed=true]{background:var(--row2);color:var(--red)}
+.sheet .grp{background:var(--bg);margin-top:20px}
+.sheet .row .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(242,239,233,.3)}
+.sheet .row[aria-checked=true] .ck{border:7px solid var(--red)}
+.sheet .row .pp{flex:none;font-weight:600}
+.ph{display:grid;place-items:center;min-height:50px;margin-top:12px;padding:8px 14px;border:1px dashed rgba(242,239,233,.28);border-radius:12px;font-size:14px;color:var(--mute);text-align:center}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--mute);line-height:1.45;cursor:pointer}
+.chk input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--red)}
+.chk a{color:var(--ink)}
+.sheet .btn{margin-top:18px}
+.sheet .fine{margin-top:12px;font-size:13px;color:var(--mute);text-align:center}
+.sheet .lbl{margin-top:22px;font-size:15px;font-weight:600;color:var(--mute)}
+.sheet .lbl+.grp,.sheet .lbl+.seg{margin-top:8px}
+.tba{padding:20px 16px;color:var(--mute);font-size:15px;line-height:1.45}
+.tba b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--bot));z-index:50;transform:translate(-50%,12px);opacity:0;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.3,.7,.4,1)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.toast{bottom:32px}}
+.spin{width:18px;height:18px;border:2px solid rgba(14,18,32,.3);border-top-color:#0E1220;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tw{position:fixed;top:calc(10px + var(--top));right:10px;z-index:60;font-size:13px}
+.tw>button{min-height:32px;padding:0 12px;border-radius:999px;background:var(--row2);color:var(--mute);opacity:.85}
+.tw .pn{display:none;position:absolute;right:0;top:40px;width:230px;padding:14px;border-radius:14px;background:var(--row2);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.tw.on .pn{display:grid;gap:10px}
+.tw .pn button{min-height:40px;border-radius:10px;background:var(--bg);font-size:14px;text-align:left;padding:0 12px}
+</style>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="grab" id="grab"><i></i></div>
+  <div id="shBody"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tw" id="tw" hidden><button id="twb" aria-expanded="false">Tweaks</button>
+  <div class="pn"><strong>Tweaks</strong>
+    <button data-tw="used">Simuler : nuit offerte déjà prise</button>
+    <button data-tw="sub">Simuler : abonné au mois</button>
+    <button data-tw="ios">Simuler : iPhone hors écran d’accueil</button>
+    <button data-tw="reset">Repartir de la connexion</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+/* ---------- Données : affiches réelles. Heures de Paris estimées pour la démo. ---------- */
+/* Affiches publiées au 16 déc. 2026. Heures de Paris : estimations pour la démo (combat principal estimé, puis ~30 min par combat avant lui). */
+const RAW=[
+ {id:'pfl-lyon',sport:'MMA',name:'PFL Lyon',city:'Lyon',place:'LDLC Arena, Décines',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Carte principale vers 21:00, heure de Paris',main:'2026-12-19T23:30:00+01:00',f:[
+  ['Taylor Lapilus','Mitch McKee','Combat principal · premier titre PFL des coqs'],['Boris Atangana','Bryan Battle','Co-main'],['Abdoul Abdouraguimov','Andreeas Binder',''],['Oualy Tandia','Alex Lohoré',''],['Fabian Edwards','Ilian Bouafia',''],['Baris Adiguzel','Jack Cartwright',''],['Bafode Gassama','Coby Bradford',''],['Dean Garnett','Bryce Meredith',''],['Mauricio Partida','Jan Cieplowski',''],['Brandon Brachet','Adam Meskini',''],['Ciarán Clarke','Gocha Shainidze',''],['Zakaria Hamou','Amin Bouazza',''],['Lorenzo Parente','Stiven Shehu',''],['Mathilde Aschenbrenner','Miracle Chipito','']]},
+ {id:'ksw124',sport:'MMA',name:'KSW 124',city:'Gliwice',place:'PreZero Arena, Gliwice',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Gala en Pologne, même heure qu’en France',main:'2026-12-19T23:00:00+01:00',note:'Carte en cours de publication.',f:[
+  ['Paweł Pawlak','Piotr Kuberski','Combat principal · titre des moyens, champion contre champion']]},
+ {id:'cacace-ball',soon:1,sport:'Boxe',name:'Cacace vs Ball',city:'Belfast',place:'Belfast',date:'2026-12-19',day:'19 déc.',when:'Samedi 19 décembre, en soirée',info:'Gala au Royaume-Uni',main:'2026-12-19T23:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Anthony Cacace','Nick Ball','Combat principal · titre WBA des super-plumes']]},
+ {id:'haney-paro',soon:1,sport:'Boxe',name:'Haney vs Paro',city:'San Francisco',place:'San Francisco',date:'2026-12-19',day:'19 déc.',when:'Nuit du samedi 19 au dimanche 20 décembre',info:'Gala sur la côte ouest américaine : combat principal en toute fin de nuit',main:'2026-12-20T06:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Devin Haney','Liam Paro','Combat principal · titres WBO et IBF des welters']]},
+ {id:'paul-doumbe',launch:1,sport:'Boxe',name:'Paul vs Doumbé',city:'Dubaï',place:'Coca-Cola Arena, Dubaï',date:'2026-12-24',day:'24 déc.',when:'Jeudi 24 décembre, en soirée',info:'Carte principale à 20:00, heure de Paris',main:'2026-12-24T22:45:00+01:00',note:'Sous-carte en cours de publication.',f:[
+  ['Jake Paul','Cédric Doumbé','Combat principal · lourds-légers, 8 rounds'],['Chantelle Cameron','Mikaela Mayer','Revanche · trois titres mondiaux']]},
+ {id:'okt100',sport:'MMA',name:'Oktagon 100',city:'Prague',place:'O2 Arena, Prague',date:'2026-12-29',day:'29 déc.',when:'Mardi 29 décembre, en soirée',info:'Carte principale vers 18:00, heure de Paris',main:'2026-12-29T22:30:00+01:00',note:'Les fans votent pour choisir le combat principal : l’ordre peut changer.',f:[
+  ['Krzysztof Jotko','Makhmud Muradov','Unification du titre des moyens'],['Josef Hála','Vladimír Lengál','Premier titre « Stand and Bang »'],['Ivan Buchinger','Gökhan Aksu','Titre intérimaire des légers'],['Karlos Vémola','Tomasz Narkun',''],['Will Fleury','Daniel Škvor',''],['Attila Végh','Luke Barnatt','Règles « Stand and Bang »'],['Marco Novák','Firas Daud',''],['Robin Chaloupka','Jan Holzer',''],['Marc Doussis','Paweł Biernat','']]},
+ {id:'rizin',sport:'MMA',name:'Super RIZIN 6',city:'Nagoya',place:'Vantelin Dome, Nagoya',date:'2026-12-31',day:'31 déc.',when:'Jeudi 31 décembre, de l’aube au début d’après-midi',info:'Premiers combats vers 06:00, heure de Paris (estimation)',main:'2026-12-31T13:00:00+01:00',f:[
+  ['Razhabali Shaydullaev','Kyoma Akimoto','Combat principal · titre des plumes'],['Luiz Gustavo','Mikuru Asakura','Légers'],['Saori Oshima','Natasha Kuziutina','Titre des super-atomes (F)'],['Tsuyoshi Sudario','Edopolo King','Finale du Grand Prix des lourds'],['Chihiro Suzuki','Ren Sugiyama',''],['Yutaro Muramoto','Erson Yamamoto','57 kg'],['Hiroya','Jo Hiramoto',''],['Hinotori','Tatsuki Shinotsuka',''],['Taichi Tomizawa','Ryo Kawabata',''],['Christian Akira Matsuo','Sora Kaneko','Finale du tournoi KOSHIEN']]},
+ {id:'serrano',soon:1,sport:'Boxe',name:'Serrano vs Falzon',city:'San Juan',place:'Coliseo de Puerto Rico, San Juan',date:'2027-01-09',day:'9 janv.',when:'Nuit du samedi 9 au dimanche 10 janvier',info:'Dernier combat annoncé d’Amanda Serrano',main:'2027-01-10T04:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Amanda Serrano','Skye Falzon','Combat principal · titre WBO des plumes (F)']]},
+ {id:'dal',sport:'MMA',name:'UFC Dallas',city:'Dallas',place:'American Airlines Center, Dallas',date:'2027-01-16',day:'16 janv.',when:'Nuit du samedi 16 au dimanche 17 janvier',info:'Carte principale vers 02:00, heure de Paris',main:'2027-01-17T04:50:00+01:00',note:'Carte en cours de finalisation.',f:[
+  ['Yair Rodriguez','Steve Garcia','Combat principal · plumes'],['Daniel Rodriguez','Roberto Soldić','Co-main · mi-moyens'],['Geoff Neal','Chris Curtis','Mi-moyens'],['Ignacio Bahamondes','Chidi Njokuani','Mi-moyens'],['Sam Hughes','Karolina Kowalkiewicz','Pailles (F)'],['Ryan Spann','Louie Sutherland','Lourds'],['Magomed Zaynukov','Piero Guaylupo','Légers']]},
+ {id:'ao1',soon:1,sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 1',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-17',day:'17 janv.',when:'Nuit du samedi 16 au dimanche 17 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré. Chaque court enchaîne ses matchs : impossible de savoir à l’avance quand le tien commence.'},
+ {id:'ao2',soon:1,sport:'Tennis',name:"Open d'Australie",sub:'1er tour, jour 2',city:'Melbourne',place:'Melbourne Park, Melbourne',date:'2027-01-18',day:'18 janv.',when:'Nuit du dimanche 17 au lundi 18 janvier',info:'Premiers matchs vers 01:00 sur les courts annexes et 02:00 sur les grands courts, heure de Paris',tba:'Le programme sort la veille, une fois le tableau tiré.'},
+ {id:'wtt',soon:1,sport:'Ping-pong',name:'WTT Champions',sub:'Jour 1',city:'Asie',place:'Asie, ville à confirmer',date:'2027-01-19',day:'19 janv.',when:'Mardi 19 janvier, décalage horaire asiatique',info:'Horaires annoncés avec le tableau',tba:"Le tableau n'est pas encore tiré. Les matchs s'enchaînent sur chaque table : on suit le direct pour te réveiller au bon moment."},
+ {id:'vegas125',sport:'MMA',name:'UFC Vegas 125',city:'Las Vegas',place:'Meta Apex, Las Vegas',date:'2027-01-23',day:'23 janv.',when:'Nuit du samedi 23 au dimanche 24 janvier',info:'Carte principale vers 02:00, heure de Paris',main:'2027-01-24T04:40:00+01:00',f:[
+  ['Sean Brady','Gabriel Bonfim','Combat principal · mi-moyens'],['Pat Sabatini','Vinicius Oliveira','Plumes'],['Neil Magny','Daniil Donchenko',''],['Azamat Bekoev','Eric McConico',''],['Yadier del Valle','Ezra Elliot',''],['Trent Miller','Nick Klein',''],['Ramon Taveras','Roman Gabriel Puga',''],['Jamall Emmers','Ramiro Jimenez',''],['Ty Miller','Christopher Alvidrez',''],['Smilla Sundell','Melissa Mullins',''],['Anna Melisano','Marina Spasić','']]},
+ {id:'bkfc-cruise',sport:'Boxe',name:'BKFC Bruise Cruise',city:'Bahamas',place:'En mer, au large des Bahamas',date:'2027-01-23',day:'23 janv.',when:'Nuit du samedi 23 au dimanche 24 janvier',info:'Boxe à mains nues, premier gala diffusé depuis un bateau de croisière',main:'2027-01-24T04:00:00+01:00',note:'Sept combats annoncés, sous-carte pas encore détaillée.',f:[
+  ['Kai Stewart','Bryan Duran','Combat principal · titre des plumes, revanche']]},
+ {id:'336',sport:'MMA',name:'UFC 336',city:'Toronto',place:'Scotiabank Arena, Toronto',date:'2027-01-30',day:'30 janv.',when:'Nuit du samedi 30 au dimanche 31 janvier',info:'Carte principale vers 03:00, heure de Paris',main:'2027-01-31T05:55:00+01:00',f:[
+  ['Joshua Van','Manel Kape','Combat principal · titre des mouches'],['Carlos Prates','Michael Morales','Co-main · titre intérimaire des mi-moyens'],['Lance Gibson Jr.','Michael Johnson','Légers'],['Tanner Boser','José Montanha','Lourds'],['Marc-André Barriault','Tresean Gore','Moyens'],['Gable Steveson','Terrance Chatman','Lourds'],['Serhiy Sidey','Louis Lee Scott','Coqs'],['Cam Nelson','Sean Clancy Jr.','Mi-moyens'],['Julien Leblanc','Vlasto Čepo','Moyens']]},
+ {id:'sydney',sport:'MMA',name:'UFC Sydney',city:'Sydney',place:'Afterpay Arena, Sydney',date:'2027-02-06',day:'6 févr.',when:'Nuit du samedi 6 au dimanche 7 février',info:'Soirée qui démarre vers 22:00, heure de Paris',main:'2027-02-07T03:30:00+01:00',note:'Les finales de Road to UFC passent en préliminaires. Reste de la carte pas encore officialisé.',f:[
+  ['Quillan Salkilld','Benoît Saint-Denis','Combat principal · légers']]},
+ {id:'cleveland',sport:'MMA',name:'UFC Cleveland',city:'Cleveland',place:'Rocket Arena, Cleveland',date:'2027-02-13',day:'13 févr.',when:'Nuit du samedi 13 au dimanche 14 février',info:'Carte principale vers 02:00, heure de Paris (estimation)',main:'2027-02-14T04:40:00+01:00',note:'Carte en cours de finalisation.',f:[
+  ['Joe Pyfer','Bo Nickal','Combat principal'],['Cody Garbrandt','Carlos Vera','Co-main'],['Taner Trembley','Manolo Zecchini',''],['Mitch Raposo','Alex Perez',''],['Sean King III','Ollie Schmid',''],['Cezary Oleksiejczuk','Ryan Loder',''],['Jovan Leka','Thomas Petersen','']]},
+ {id:'337',sport:'MMA',name:'UFC 337',city:'Orlando',place:'Kia Center, Orlando',date:'2027-02-20',day:'20 févr.',when:'Nuit du samedi 20 au dimanche 21 février',info:'Carte principale vers 03:00, heure de Paris (estimation)',main:'2027-02-21T05:50:00+01:00',note:'Carte en cours de finalisation.',f:[
+  ['Sean Strickland','Nassourdine Imavov','Combat principal · titre des moyens, revanche'],['Jorge Masvidal','Mike Perry','Co-main · mi-moyens'],['Brunno Ferreira','Ryan Gandra',''],['Billy Quarantillo','Adam Livingston','']]},
+ {id:'km7',sport:'Boxe',name:'BKFC KnuckleMania VII',city:'Miami',place:'Kaseya Center, Miami',date:'2027-02-27',day:'27 févr.',when:'Nuit du samedi 27 au dimanche 28 février',info:'Boxe à mains nues, début vers 01:00, heure de Paris',main:'2027-02-28T04:30:00+01:00',note:'Sous-carte pas encore publiée.',f:[
+  ['Leonardo Perdomo','Ben Rothwell','Combat principal · titre mondial']]}
+];
+let EV=RAW.map(e=>({...e,items:(e.f||[]).map(([a,b,r],i)=>({k:e.id+':'+i,a,b,r,t:new Date(new Date(e.main).getTime()-i*30*6e4).toISOString()}))}));
+let IDX=new Map();
+function reindex(){IDX=new Map();EV.forEach(ev=>ev.items.forEach((f,i)=>IDX.set(f.k,{ev,f,i})))}
+reindex();
+/* Mode réel : actif si config.js contient l'URL Supabase. Sinon, démo. */
+const CFG=window.TUNNEL_CONFIG||{};
+const REAL=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let SB=null;
+const SPORTS=['Tout','MMA','Boxe','Tennis','Ping-pong'];
+const unit=e=>e.sport==='MMA'||e.sport==='Boxe'?['combat','combats']:['match','matchs'];
+const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'Toutes les cartes, sans engagement',p:'2,99 €'}];
+const SOON_SPORTS=['Tennis','Ping-pong'];
+const IOS_REAL=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const iosNoHome=()=>(IOS_REAL&&!STANDALONE)||S.iosSim;
+const SHARE_IC='<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v8.5M5 4.5 8 1.5l3 3M4 7H3v7.5h10V7h-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MODES={call:{n:'Appel',d:"Ton téléphone sonne comme un vrai appel. C'est ce qui réveille le mieux, et ça passe le mode Concentration si notre numéro est en favori."},notif:{n:'Notification',d:"Une alerte s'affiche sur ton écran. Plus discret, mais elle reste muette en mode silencieux. Même prix que l'appel."}};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HM=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+const hm=d=>HM.format(d);
+const last=n=>n.split(' ').filter(w=>w!=='Jr.').slice(-1)[0];
+const vs=f=>`${last(f.a)} vs ${last(f.b)}`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const desk=()=>matchMedia('(min-width: 900px)').matches;
+const CHEV='<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICON={
+ aff:'<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="3.5" y="5" width="19" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10.5h19M8.5 3v4M17.5 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ rev:'<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="14" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 9.5V14l3 2M4.5 6.5l3-2.5M21.5 6.5l-3-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ cpt:'<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="9.5" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 22c1.2-4 4.4-6 8.2-6s7 2 8.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'};
+const TABS=[['aff','Affiches'],['rev','Mes réveils'],['cpt','Compte']];
+
+const S={tel:'',sp:0,ev:null,on:new Set(),watch:new Set(),mins:10,mode:'call',free:null,plan:null,tab:'aff',pending:null,iosSim:false,hasPush:false};
+const itemOf=key=>IDX.get(key);
+const callAt=f=>f&&f.t?new Date(new Date(f.t).getTime()-S.mins*6e4):null;
+const tm=d=>d?hm(d):'--:--';
+const modeWord=()=>S.mode==='call'?'Appel':'Notif';
+const evById=id=>EV.find(x=>x.id===id);
+
+/* ---------- Ressort (Apple : amortissement 1 = pas de rebond ; on repart toujours de la valeur affichée) ---------- */
+class Spring{
+ constructor(x,apply,{response=.36,damping=1}={}){this.x=x;this.v=0;this.to=x;this.apply=apply;this.k=(2*Math.PI/response)**2;this.c=4*Math.PI*damping/response;this.raf=0;this.done=null;apply(x)}
+ set(x){cancelAnimationFrame(this.raf);this.raf=0;this.x=this.to=x;this.v=0;this.apply(x)}
+ go(to,v,done){this.to=to;if(v!=null)this.v=v;this.done=done||null;if(reduce){this.set(to);done&&done();return}if(!this.raf){this.t=performance.now();this.raf=requestAnimationFrame(this.step)}}
+ step=t=>{const dt=Math.min((t-this.t)/1000,1/30);this.t=t;for(let i=0;i<4;i++){const h=dt/4,a=-this.k*(this.x-this.to)-this.c*this.v;this.v+=a*h;this.x+=this.v*h}
+  this.apply(this.x);
+  if(Math.abs(this.x-this.to)<.4&&Math.abs(this.v)<10){this.x=this.to;this.v=0;this.apply(this.x);this.raf=0;const d=this.done;this.done=null;d&&d();return}
+  this.raf=requestAnimationFrame(this.step)}
+}
+const project=(v,d=.998)=>v/1000*d/(1-d);
+const rubber=(o,dim,c=.55)=>o*dim*c/(dim+c*Math.abs(o));
+function tracker(){const h=[];return{add(p,t){h.push({p,t});if(h.length>6)h.shift()},vel(){if(h.length<2)return 0;const a=h[0],b=h[h.length-1],dt=(b.t-a.t)/1000;return dt>0?(b.p-a.p)/dt:0},reset(){h.length=0}}}
+
+/* ---------- Connexion ---------- */
+const digits=v=>v.replace(/\D/g,'').replace(/^33/,'').replace(/^0/,'');
+const okPhone=v=>/^[1-9]\d{8}$/.test(digits(v));
+const pretty=v=>('0'+digits(v)).replace(/(\d{2})(?=\d)/g,'$1 ');
+$('#phone').addEventListener('input',e=>{const ok=okPhone(e.target.value);$('#bSend').disabled=!ok;$('#phErr').hidden=ok||digits(e.target.value).length<9;});
+let resendT=0;
+const e164=v=>'+33'+digits(v);
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();if(!okPhone($('#phone').value))return;S.tel=pretty($('#phone').value);S.e164=e164($('#phone').value);
+ const b=$('#bSend');b.innerHTML='<span class="spin"></span>';b.disabled=true;
+ if(REAL){const{error}=await SB.auth.signInWithOtp({phone:S.e164});if(error){b.textContent='Recevoir le code';b.disabled=false;$('#phErr').textContent='Envoi impossible pour le moment. Réessaie dans une minute.';$('#phErr').hidden=false;return}}
+ setTimeout(()=>{b.textContent='Recevoir le code';b.disabled=false;$('#vLogin').hidden=true;$('#vCode').hidden=false;$('#sentTo').textContent=`Envoyé au ${S.tel}.`;$('#otp').value='';$('#bVerify').disabled=true;$('#otp').focus();startResend();},600);});
+function startResend(){let n=30;const b=$('#bResend');b.disabled=true;clearInterval(resendT);resendT=setInterval(()=>{n--;b.textContent=n>0?`Renvoyer le code dans ${n} s`:'Renvoyer le code';if(n<=0){b.disabled=false;clearInterval(resendT)}},1000)}
+$('#bResend').addEventListener('click',async()=>{if(REAL){const{error}=await SB.auth.signInWithOtp({phone:S.e164});if(error){toast('Envoi impossible, réessaie');return}}toast('Nouveau code envoyé');startResend()});
+$('#bEdit').addEventListener('click',()=>{$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').focus()});
+$('#otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('#bVerify').disabled=e.target.value.length<6;if(e.target.value.length===6)$('#fCode').requestSubmit()});
+function showApp(){$('#vLogin').hidden=true;$('#vCode').hidden=true;$('#vApp').hidden=false;S.ev=S.ev||(EV[0]&&EV[0].id);renderAll();if(desk())renderDet()}
+$('#fCode').addEventListener('submit',async e=>{e.preventDefault();if($('#otp').value.length<6)return;
+ if(REAL){const b=$('#bVerify');b.disabled=true;const{error}=await SB.auth.verifyOtp({phone:S.e164,token:$('#otp').value,type:'sms'});
+  if(error){b.disabled=false;$('#otp').value='';toast('Code incorrect ou expiré');return}
+  clearInterval(resendT);await loadReal();showApp();startRefresh();
+  try{if(callerId()&&!localStorage.getItem('tunnel.hello')){localStorage.setItem('tunnel.hello','1');setTimeout(()=>openSheet('hello'),400)}}catch(_){}
+  return}
+ clearInterval(resendT);showApp();});
+
+/* ---------- App ---------- */
+function renderNav(){const h=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('');$('#tabbar').innerHTML=h;$('.snav').innerHTML=h}
+function renderChips(){$('#chips').innerHTML=SPORTS.map((o,i)=>`<button data-sp="${i}" aria-pressed="${S.sp===i}">${o}</button>`).join('')}
+const evCount=ev=>ev.items.filter(f=>S.on.has(f.k)).length;
+/* ---------- Affiche maison ---------- */
+const FLAG_SVG={"fr":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#002654\" d=\"M0 0h213.3v480H0z\"/> <path fill=\"#fff\" d=\"M213.3 0h213.4v480H213.3z\"/> <path fill=\"#ce1126\" d=\"M426.7 0H640v480H426.7z\"/> </svg>","us":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#bd3d44\" d=\"M0 0h640v480H0\"/> <path stroke=\"#fff\" stroke-width=\"37\" d=\"M0 55.3h640M0 129h640M0 203h640M0 277h640M0 351h640M0 425h640\"/> <path fill=\"#192f5d\" d=\"M0 0h364.8v258.5H0\"/> <marker id=\"us-a\" markerHeight=\"30\" markerWidth=\"30\"> <path fill=\"#fff\" d=\"m14 0 9 27L0 10h28L5 27z\"/> </marker> <path fill=\"none\" marker-mid=\"url(#us-a)\" d=\"m0 0 16 11h61 61 61 61 60L47 37h61 61 60 61L16 63h61 61 61 61 60L47 89h61 61 60 61L16 115h61 61 61 61 60L47 141h61 61 60 61L16 166h61 61 61 61 60L47 192h61 61 60 61L16 218h61 61 61 61 60z\"/> </svg>","gb":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#012169\" d=\"M0 0h640v480H0z\"/> <path fill=\"#fff\" d=\"M0 0h80l560 420v60h-80L0 60Zm560 0h80v60L80 480H0v-60Z\"/> <path fill=\"#c8102e\" d=\"M373.3 240 640 440v40L320 240ZM320 280 53.3 480H0l320-240ZM0 0l320 240h-53.3L0 40Zm586.7 0H640L320 240v-40Z\"/> <path fill=\"#fff\" d=\"M240 0v480h160V0zM0 160v160h640V160z\"/> <path fill=\"#c8102e\" d=\"M272 0v480h96V0zM0 192v96h640v-96z\"/> </svg>","pl":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <g fill-rule=\"evenodd\"> <path fill=\"#fff\" d=\"M0 0h640v240H0z\"/> <path fill=\"#dc143c\" d=\"M0 240h640v240H0z\"/> </g> </svg>","cz":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#fff\" d=\"M0 0h640v240H0z\"/> <path fill=\"#d7141a\" d=\"M0 240h640v240H0z\"/> <path fill=\"#11457e\" d=\"M360 240 0 0v480z\"/> </svg>","ie":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <g fill-rule=\"evenodd\" stroke-width=\"1pt\"> <path fill=\"#fff\" d=\"M0 0h640v480H0z\"/> <path fill=\"#169b62\" d=\"M0 0h213.3v480H0z\"/> <path fill=\"#ff883e\" d=\"M426.7 0H640v480H426.7z\"/> </g> </svg>","nl":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#ae1c28\" d=\"M0 0h640v160H0z\"/> <path fill=\"#fff\" d=\"M0 160h640v160H0z\"/> <path fill=\"#21468b\" d=\"M0 320h640v160H0z\"/> </svg>","ru":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#fff\" d=\"M0 0h640v160H0z\"/> <path fill=\"#0039a6\" d=\"M0 160h640v160H0z\"/> <path fill=\"#d52b1e\" d=\"M0 320h640v160H0z\"/> </svg>","se":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#005293\" d=\"M0 0h640v480H0z\"/> <path fill=\"#fecb00\" d=\"M176 0v192H0v96h176v192h96V288h368v-96H272V0z\"/> </svg>","jp":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <defs> <clipPath id=\"jp-a\"> <path fill-opacity=\".7\" d=\"M-88 32h640v480H-88z\"/> </clipPath> </defs> <g fill-rule=\"evenodd\" stroke-width=\"1pt\" clip-path=\"url(#jp-a)\" transform=\"translate(88 -32)\"> <path fill=\"#fff\" d=\"M-128 32h720v480h-720z\"/> <circle cx=\"523.1\" cy=\"344.1\" r=\"194.9\" fill=\"#bc002d\" transform=\"translate(-168.4 8.6)scale(.76554)\"/> </g> </svg>","ca":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#fff\" d=\"M150.2 0h339.7v480H150.2z\"/> <path fill=\"#d52b1e\" d=\"M0 0h150.2v480H0zm489.9 0H640v480H489.9zM326.2 374l-3-59.7a6.6 6.6 0 0 1 7.6-6.8l59.5 10.4-8-22.1a5 5 0 0 1 1.3-5l65.2-52.8-14.8-7a4.5 4.5 0 0 1-2.4-5.5l13-39.6-37.6 8a4.5 4.5 0 0 1-5-2.6l-7.3-17.1-29.3 31.4a4.5 4.5 0 0 1-7.7-4l14.1-72.8-22.6 13.1a4.5 4.5 0 0 1-6.3-1.9L320 95l-23 45.1a4.5 4.5 0 0 1-6.3 2l-22.6-13.2 14.1 72.9a4.5 4.5 0 0 1-7.7 3.9l-29.3-31.4-7.2 17a4.5 4.5 0 0 1-5 2.7l-37.6-8 12.9 39.6a4.5 4.5 0 0 1-2.4 5.5l-14.7 6.9 65.2 52.7a5 5 0 0 1 1.4 5l-8 22.2 59.4-10.4a6.6 6.6 0 0 1 7.7 6.8l-3.1 59.7z\"/> </svg>","mm":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 640 480\"> <path fill=\"#fecb00\" d=\"M0 0h640v480H0z\"/> <path fill=\"#34b233\" d=\"M0 160h640v320H0z\"/> <path fill=\"#ea2839\" d=\"M0 320h640v160H0z\"/> <g transform=\"translate(320 256.9)scale(176.87999)\"> <path id=\"mm-a\" fill=\"#fff\" d=\"m0-1 .3 1h-.6z\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(-144)\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(-72)\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(72)\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(144)\"/> </g> </svg>"};
+const NAT={'Taylor Lapilus':'fr','Mitch McKee':'us','Boris Atangana':'fr','Bryan Battle':'us','Paweł Pawlak':'pl','Piotr Kuberski':'pl','Jake Paul':'us','Cédric Doumbé':'fr','Chantelle Cameron':'gb','Mikaela Mayer':'us','Krzysztof Jotko':'pl','Makhmud Muradov':'uz','Razhabali Shaydullaev':'kg','Kyoma Akimoto':'jp','Yair Rodriguez':'mx','Steve Garcia':'us','Daniel Rodriguez':'us','Roberto Soldić':'hr','Sean Brady':'us','Gabriel Bonfim':'br','Kai Stewart':'us','Bryan Duran':'us','Joshua Van':'mm','Manel Kape':'pt','Carlos Prates':'br','Michael Morales':'ec','Quillan Salkilld':'au','Benoît Saint-Denis':'fr','Joe Pyfer':'us','Bo Nickal':'us','Sean Strickland':'us','Nassourdine Imavov':'fr','Jorge Masvidal':'us','Mike Perry':'us'};
+EV.forEach(e=>e.items.forEach(f=>{f.ca=NAT[f.a]||null;f.cb=NAT[f.b]||null}));
+let COUNTRY=null;try{COUNTRY=new Intl.DisplayNames(['fr'],{type:'region'})}catch(_){}
+function flag(cc){if(!cc)return'';cc=String(cc).toLowerCase();if(!/^[a-z]{2}$/.test(cc))return'';let nm='';try{nm=COUNTRY?COUNTRY.of(cc.toUpperCase()):''}catch(_){}
+ const src=FLAG_SVG[cc]?'data:image/svg+xml,'+encodeURIComponent(FLAG_SVG[cc]):`https://cdn.jsdelivr.net/npm/flag-icons@7.9.0/flags/4x3/${cc}.svg`;
+ return `<img class="flag" src="${src}" alt="${esc(nm)}" title="${esc(nm)}" width="20" height="15" loading="lazy" decoding="async">`}
+const ORG_TINT={ufc:'#FF4B3E',pfl:'#4C8DFF',oktagon:'#F2C230',ksw:'#3FD07F',rizin:'#B67CFF',bkfc:'#FF8A3D',boxe:'#E8B04B',tennis:'#9BD45A',pingpong:'#38C9D6',mma:'#FF4B3E'};
+const ORG_LABEL={ufc:'UFC',pfl:'PFL',oktagon:'Oktagon',ksw:'KSW',rizin:'RIZIN',bkfc:'BKFC',boxe:'Boxe',tennis:'Tennis',pingpong:'Ping-pong',mma:'MMA'};
+function orgOf(e){const o=String(e.org||'').toLowerCase();if(ORG_TINT[o])return o;const n=String(e.name||'').toLowerCase();
+ for(const k of ['ufc','pfl','oktagon','ksw','rizin','bkfc'])if(n.includes(k))return k;
+ return e.sport==='Boxe'?'boxe':e.sport==='Tennis'?'tennis':e.sport==='Ping-pong'?'pingpong':'mma'}
+const tintOf=()=>'#FF4B3E';   // une seule couleur d'accent (plus de teintes par organisation)
+// Photos libres Unsplash (licence Unsplash : usage commercial autorisé, crédit facultatif mais affiché).
+// Aucune personne reconnaissable : villes la nuit, salles, ring. Jamais de photo de combattant sans accord écrit.
+const PHOTOS={
+ dubai:{id:'photo-1623638498061-2fcab5587cb0',by:'Ahmed Galal',u:'5-2FD8DCfB0'},
+ vegas:{id:'photo-1581351721010-8cf859cb14a4',by:'Julian Paefgen',u:'uxU_jyu9e7U'},
+ dallas:{id:'photo-1625950019503-cae6a7825762',by:'Max Fray',u:'V6CQgi7Pgdc'},
+ arena:{id:'photo-1771909716747-346cb2b09329',by:'ARTO SURAJ',u:'_XlTp6nHbm0'},
+ ring:{id:'photo-1636391134068-083dd5e3209b',by:'Steven Cordes',u:'pSWfkJgAKGg'},
+ gloves:{id:'photo-1788445701100-f78832ced90a',by:'Allan Ferreira',u:'I2B81Pyvpww'}};
+const CITY_PHOTO=[[/duba/i,'dubai'],[/vegas/i,'vegas'],[/dallas/i,'dallas']];
+function photoKey(e){const c=String(e.city||'')+' '+String(e.place||'');for(const[r,k]of CITY_PHOTO)if(r.test(c))return k;
+ return e.sport==='Boxe'?'gloves':e.sport==='MMA'?(orgOf(e)==='ufc'||orgOf(e)==='pfl'?'arena':'ring'):'arena'}
+const imgUrl=(k,w)=>`https://images.unsplash.com/${PHOTOS[k].id}?w=${w}&q=60&auto=format&fit=crop`;
+function photoTag(e,big){const k=photoKey(e);return big
+ ?`<img class="ph" src="${imgUrl(k,800)}" srcset="${imgUrl(k,600)} 600w, ${imgUrl(k,1000)} 1000w, ${imgUrl(k,1600)} 1600w" sizes="(min-width:900px) 760px, 100vw" alt="" decoding="async" fetchpriority="high">`
+ :`<span class="th" aria-hidden="true"><img src="${imgUrl(k,120)}" srcset="${imgUrl(k,120)} 1x, ${imgUrl(k,240)} 2x" alt="" loading="lazy" decoding="async"></span>`}
+const CREDITS=()=>`Photos&nbsp;: ${Object.values(PHOTOS).map(p=>`<a href="https://unsplash.com/photos/${p.u}" target="_blank" rel="noopener">${esc(p.by)}</a>`).join(', ')} sur Unsplash.`;
+const mainOf=e=>e.items[0]||null;
+const DTM=new Intl.DateTimeFormat('fr-FR',{month:'short',timeZone:'UTC'});
+function dateTile(e){const d=new Date(e.date+'T12:00:00Z');return `<span class="dt" style="--tint:${tintOf(e)}" aria-hidden="true"><b>${isNaN(d)?'?':d.getUTCDate()}</b><small>${isNaN(d)?'':DTM.format(d).replace('.','')}</small></span>`}
+const initials=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+function splitName(n){const w=String(n||'').trim().split(/\s+/);return w.length<2?['',w[0]||'']:[w.slice(0,-1).join(' '),w[w.length-1]]}
+// Photo (ia/ib) affichée seulement si fournie par la base : à remplir uniquement avec une autorisation écrite.
+function fighter(name,cc,img){const[fn,ln]=splitName(name);
+ return `<div class="fx">${img?`<span class="ini"><img src="${esc(img)}" alt="" loading="lazy"></span>`:''}<span class="fn">${flag(cc)}${esc(fn)}</span><span class="ln">${esc(ln)}</span></div>`}
+// Drapeau collé au premier mot du nom (pas de drapeau orphelin en fin de ligne)
+function glue(cc,name){const fl=flag(cc);if(!fl)return esc(name);const w=String(name).split(' ');return `<span style="white-space:nowrap">${fl}${esc(w[0])}</span>${w.length>1?' '+esc(w.slice(1).join(' ')):''}`}
+function faceOff(f){if(!f)return'';return `<div class="vs">${fighter(f.a,f.ca,f.ia)}<span class="x" aria-label="contre">contre</span>${fighter(f.b,f.cb,f.ib)}</div>`}
+function cdTarget(e){const m=mainOf(e);return m&&m.t?Date.parse(m.t):null}
+function cdHTML(e){const t=cdTarget(e);if(!t)return'';const now=Date.now(),first=Math.min(...e.items.filter(f=>f.t).map(f=>Date.parse(f.t)));
+ if(now>=first-15*6e4&&now<t+45*6e4)return `<span class="cd live" data-cd="${e.id}">En cours <small>· combat principal ≈ ${hm(new Date(t))}</small></span>`;
+ if(now>=t)return'';const m=Math.round((t-now)/6e4);let v;
+ if(m<60)v=`${m} min`;else{const h=Math.floor(m/60),mm=m%60;v=h<48?`${h} h ${String(mm).padStart(2,'0')}`:`${Math.floor(h/24)} j ${h%24} h`}
+ return `<span class="cd" data-cd="${e.id}"><small>dans</small>${v}</span>`}
+function heroEv(list){const now=Date.now(),up=list.filter(e=>!e.soon&&e.items.length&&(cdTarget(e)||0)>now-45*6e4);
+ return up.find(e=>e.launch)||up[0]||null}
+function poster(e,{button=false,small=false}={}){const m=mainOf(e),tag=button?'button':'div',o=orgOf(e);
+ const kick=e.launch?'Offre de lancement · gratuit':button?'Prochaine soirée · '+ORG_LABEL[o]:ORG_LABEL[o]+(e.city?' · '+e.city:'');
+ const sub=button?`${esc(e.day)} · ${esc(e.city)}${m&&m.t?` · combat principal ≈ ${hm(new Date(m.t))}`:''}`:`${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}`;
+ return `<${tag} class="poster${small?' sm':''}${button?' hero':''}${e.launch?' off':''}" style="--tint:${tintOf(e)}" ${button?`data-ev="${e.id}" aria-label="${esc(e.name)}, ${esc(e.day)}"`:''}>${photoTag(e,true)}<span class="in2" style="display:block">
+  <span class="kick"><i></i>${esc(kick)}</span>${button?`<span class="ttl">${esc(e.name)}</span>`:`<h1 class="ttl">${esc(e.name)}</h1>`}<span class="sub" style="display:block">${sub}</span>
+  ${faceOff(m)}<span class="foot2">${cdHTML(e)}${button?`<span class="go">Voir la carte ›</span>`:''}</span></span></${tag}>`}
+function frise(e){const its=e.items.filter(f=>f.t);if(its.length<2)return'';
+ const T=its.map(f=>Date.parse(f.t)),al=its.filter(f=>S.on.has(f.k)).map(f=>({f,t:callAt(f).getTime()}));
+ const t0=Math.min(...T,...al.map(a=>a.t))-20*6e4,t1=Math.max(...T)+35*6e4,span=t1-t0,X=t=>((t-t0)/span*100).toFixed(2)+'%';
+ const step=span>7*36e5?2:1,h0=new Date(t0);h0.setMinutes(0,0,0);let ticks='';
+ for(let t=h0.getTime()+36e5;t<t1;t+=36e5){ticks+=`<span class="tk" style="left:${X(t)}"></span>`;const hh=parseInt(H24.format(new Date(t)),10);if(hh%step===0)ticks+=`<span class="hl" style="left:${X(t)}">${hh} h</span>`}
+ const m=its[0],mx=(Date.parse(m.t)-t0)/span*100,lbPos=mx>55?`right:${Math.max(0,100-mx-2).toFixed(2)}%;text-align:right`:`left:${Math.max(0,mx-2).toFixed(2)}%`;
+ const dots=its.map((f,i)=>`<span class="dot${i===0?' mn':''}" style="left:${X(Date.parse(f.t))}" title="${esc(f.a)} vs ${esc(f.b)} ≈ ${hm(new Date(f.t))}"></span>`).join('');
+ const now=Date.now(),nowM=now>t0&&now<t1?`<span class="now" style="left:${X(now)}" title="Maintenant"></span>`:'';
+ al.sort((a,b)=>a.t-b.t);
+ const marks=al.map(a=>`<span class="am" style="left:${X(a.t)}"></span>`).join('');
+ const a0=al[0],p0=a0?(a0.t-t0)/span*100:0;
+ const alarms=a0?`<span class="al" style="${p0>60?`right:${Math.max(0,100-p0-4).toFixed(2)}%`:`left:${Math.max(0,p0-4).toFixed(2)}%`}">${al.length>1?'1er ':''}${S.mode==='call'?'appel':'notif'} ${hm(new Date(a0.t))}${al.length>1?` · +${al.length-1}`:''}</span>`:'';
+ const lab=`${esc(splitName(m.a)[1]||m.a)} vs ${esc(splitName(m.b)[1]||m.b)}`;
+ return `<p class="hd">La nuit en un coup d'œil</p><div class="grp frisecard" style="--tint:${tintOf(e)}"><div class="frise" role="img" aria-label="Frise de la soirée : ${lab} vers ${hm(new Date(m.t))}${al.length?', '+al.length+' réveil'+(al.length>1?'s':'')+' prévu'+(al.length>1?'s':''):''}">
+  <span class="ax"></span>${ticks}${marks}${dots}${nowM}<span class="lb" style="${lbPos}">${lab}<span> ≈ ${hm(new Date(m.t))}</span></span>${alarms}</div></div>`}
+setInterval(()=>{document.querySelectorAll('[data-cd]').forEach(el=>{const e=evById(el.dataset.cd);if(e){const n=cdHTML(e);if(n)el.outerHTML=n;else el.remove()}})},30000);
+const MON=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+function subLine(e){const n=e.items.length;if(e.soon)return `${e.sport} · bientôt sur Tunnel`;if(!n)return `${e.sport} · ${e.sub}`;const c=`${n} ${unit(e)[n>1?1:0]}`;return e.sport==='Boxe'?`${e.city} · ${c}`:`${vs(e.items[0])} · ${c}`}
+const launchEv=()=>EV.find(e=>e.launch);
+function renderBanners(){
+ const L=launchEv();$('#launchBanner').hidden=!L;
+ if(L)$('#lbTx').innerHTML=`<b>Offre de lancement</b> · ${esc(L.name)}, ${esc(L.day)}&nbsp;: gratuit pour tout le monde.`;
+ $('#freeBanner').hidden=!!(S.free||S.plan);
+ $('#notifBanner').hidden=!(REAL&&S.mode==='notif'&&!S.hasPush&&!iosNoHome());
+}
+function renderList(){
+ const list=EV.filter(e=>S.sp===0||e.sport===SPORTS[S.sp]).sort((a,b)=>a.date.localeCompare(b.date));
+ renderBanners();
+ if(!list.length){const soon=SOON_SPORTS.includes(SPORTS[S.sp]);$('#evList').innerHTML=soon?`<div class="empty"><b>Le ${esc(SPORTS[S.sp].toLowerCase())} arrive bientôt</b>On ajoute un sport dès qu'on a une source fiable pour suivre les matchs en direct. Au lancement, Tunnel suit le MMA.</div>`:`<div class="empty"><b>Aucune affiche ${esc(SPORTS[S.sp])} pour l'instant</b>Elle apparaîtra ici dès qu'elle sera annoncée.</div>`;return}
+ const g={};list.forEach(e=>(g[e.date.slice(0,7)]=g[e.date.slice(0,7)]||[]).push(e));
+ const H=heroEv(list);if(H&&H.launch)$('#launchBanner').hidden=true;
+ $('#evList').innerHTML=(H?poster(H,{button:true,small:true}):'')+Object.entries(g).map(([m,l])=>`<p class="hd">${cap(MON.format(new Date(m+'-01T00:00:00Z')))}</p><div class="grp">${l.map(e=>{const n=evCount(e);
+   const tag=n?`<b>${n} réveil${n>1?'s':''}</b>`:e.launch?'<span class="tg of">Offert</span>':e.soon?'<span class="tg">Bientôt</span>':S.watch.has(e.id)?'<b>suivi</b>':'';
+   return `<button class="row${e.soon?' soon':''}" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}>${photoTag(e,false)}<span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${tag}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">${REAL?'Heures de Paris estimées, mises à jour en direct pendant la soirée.':'Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.'} Boxe (hors BKFC), tennis et ping-pong&nbsp;: bientôt.</p><p class="foot credit">${CREDITS()}</p>`;
+}
+function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant${S.mins===5?' <span class="t2" style="margin:0">· serré</span>':''}</span>${CHEV}</button></div>`}
+function renderDet(){
+ const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
+ $('#nbT').textContent=e.sub?`${e.name} · ${e.sub}`:e.name;
+ let h=e.items.length?poster(e):`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.sub?esc(e.sub)+'<br>':''}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>`;
+ if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Si tu n'as pas encore utilisé ta nuit offerte, activer un combat ce soir l'utilise&nbsp;: la soirée suivante coûtera 0,99&nbsp;€.</span></div>`;
+ if(e.soon){
+  h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Bientôt sur Tunnel</b>Au lancement, Tunnel suit le MMA en direct. ${e.sport==='Boxe'?'Pour cette boxe':e.sport==='Tennis'?'Pour le tennis':'Pour le ping-pong'}, on n'a pas encore de source fiable pour savoir quand ton ${u1} commence&nbsp;: on préfère ne pas te réveiller au hasard.</p><div class="row"><span class="tx"><span class="t1">Me prévenir à l'ouverture</span><span class="t2">Une notification quand on peut te réveiller pour ce sport</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir quand ce sport arrive"></button></div></div>`;
+  $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');return}
+ h+=wakeRow()+frise(e);
+ if(!e.items.length){
+  h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Pas encore publié</b>${esc(e.tba)}</p><div class="row"><span class="tx"><span class="t1">Me prévenir à sa sortie</span><span class="t2">Une notification dès que les ${uN} sont connus</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir à la sortie du programme"></button></div></div>`;
+ }else{
+  h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).map(({f,i})=>{const k=f.k,on=S.on.has(k);
+   return `<div class="row"><span class="tx"><span class="t1">${glue(f.ca,f.a)}<span class="vsw">vs</span>${glue(f.cb,f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${tm(callAt(f))}</b>`:''}${f.t?'≈ '+hm(new Date(f.t)):'Heure à venir'}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
+  <p class="foot">${e.launch?`Gratuit pour tout le monde&nbsp;: active autant de ${uN} que tu veux.`:`0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.`}${e.note?' '+esc(e.note):''}</p>`;
+ }
+ $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');
+}
+function renderRev(){
+ const keys=[...S.on].map(itemOf).filter(Boolean).sort((a,b)=>new Date(a.f.t||8.64e15)-new Date(b.f.t||8.64e15));
+ if(!keys.length){$('#revList').innerHTML=`<div class="empty"><b>Aucun réveil pour l'instant</b>Va dans Affiches et active le combat ou le match que tu ne veux pas rater.</div>`;return}
+ const by={};keys.forEach(x=>(by[x.ev.id]=by[x.ev.id]||{ev:x.ev,l:[]}).l.push(x));
+ $('#revList').innerHTML=Object.values(by).map(g=>`<p class="hd">${esc(g.ev.name)} · ${esc(g.ev.day)}</p><div class="grp">${g.l.map(({ev,f,i})=>`<div class="row"><span class="tx"><span class="t1">${esc(vs(f))}</span><span class="t2">${f.t?`Début ≈ <span class="num">${hm(new Date(f.t))}</span>`:'Heure à venir'}</span></span><span class="tr num"><b style="font-size:17px">${tm(callAt(f))}</b>${S.mode==='call'?'appel':'notif'}</span><button class="sw" role="switch" aria-checked="true" data-k="${f.k}" aria-label="Désactiver ce réveil"></button></div>`).join('')}</div>`).join('')+`<p class="foot">${S.mode==='call'?"Enregistre le numéro de Tunnel en favori : en mode Concentration, l'iPhone laisse passer les appels des favoris. Le mode silencieux, lui, coupe la sonnerie.":"Les notifications restent muettes en mode silencieux. Pour être sûr de te réveiller, choisis plutôt l'appel."}</p>`;
+}
+function planLabel(){if(S.plan==='beta')return 'Testeur';if(S.plan){const p=PLANS.find(x=>x.k===S.plan);return p?p.n+' · '+p.p:'Abonné'}return S.free?'Nuit offerte utilisée':'Première nuit offerte'}
+const callerId=()=>String(CFG.callerId||'').replace(/[^+\d]/g,'');
+const prettyIntl=n=>{const raw=String(CFG.callerId||'').trim();if(/\s/.test(raw))return raw;
+ if(n.startsWith('+33'))return ('0'+n.slice(3)).replace(/(\d{2})(?=\d)/g,'$1 ');
+ if(/^\+1\d{10}$/.test(n))return n.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'+1 $1 $2 $3');return n};
+function addContact(){const n=callerId();if(!n)return;
+ const v=['BEGIN:VCARD','VERSION:3.0','N:;Tunnel;;;','FN:Tunnel','ORG:Tunnel','TEL;TYPE=CELL,VOICE:'+n,'NOTE:Réveils avant les combats. Mets ce contact en favori pour passer le mode Concentration.','END:VCARD'].join('\r\n');
+ const u=URL.createObjectURL(new Blob([v],{type:'text/vcard'}));const a=document.createElement('a');a.href=u;a.download='Tunnel.vcf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function callerBlock(){const n=callerId();return n?`<div class="tuto"><b>On t'appelle depuis le <span class="num">${esc(prettyIntl(n))}</span></b><p style="margin-top:0">C'est un numéro étranger pour le lancement. Enregistre-le sous «&nbsp;Tunnel&nbsp;» et mets-le en favori, sinon tu risques de ne pas décrocher.</p><p><button class="lk" data-contact>Ajouter aux contacts</button></p></div>`:''}
+function iosBlock(){return `<div class="tuto"><b>Sur iPhone, les notifs passent par l'écran d'accueil</b><ol><li>Dans Safari, touche <strong>Partager</strong> ${SHARE_IC}</li><li>Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong></li><li>Rouvre Tunnel depuis sa nouvelle icône et active les notifications</li></ol><p>En attendant, on t'appelle&nbsp;: tu ne rates rien.</p></div>`}
+function renderCpt(){
+ $('#cptBody').innerHTML=`<p class="hd">Toi</p><div class="grp">
+  <div class="row"><span class="tx"><span class="t1">Numéro</span></span><span class="tr num">${esc(S.tel||'—')}</span></div>
+  <div class="row"><span class="tx"><span class="t1">Formule</span></span><span class="tr">${esc(planLabel())}</span></div></div>
+  <p class="hd">Réveil</p><div class="grp">
+  <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Type de réveil</span></span><span class="tr">${MODES[S.mode].n}</span>${CHEV}</button>
+  <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Combien de minutes avant</span></span><span class="tr num">${S.mins} min</span>${CHEV}</button>
+  ${callerId()?`<button class="row" data-contact><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Touche pour l'ajouter à tes contacts, puis mets-le en favori</span></span><span class="tr num">${esc(prettyIntl(callerId()))}</span></button>`:`<button class="row" id="cpNum"><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Communiqué avant le lancement. À mettre en favori.</span></span><span class="tr">Bientôt</span></button>`}</div>
+  <p class="foot">Réveil parti trop tard à cause de nous&nbsp;: la carte du jour est remboursée automatiquement, et l'abonné au mois gagne un mois offert.</p>
+  <p class="hd">Abonnement</p><div class="grp">
+  <button class="row" data-sheet="pay"><span class="tx"><span class="t1">${S.plan?'Changer de formule':'Voir les formules'}</span></span>${CHEV}</button>
+  <a class="row" href="#resilier"><span class="tx"><span class="t1">Résilier mon abonnement</span></span>${CHEV}</a></div>
+  <div class="grp" style="margin-top:24px"><a class="row" href="#cgv"><span class="tx"><span class="t1">Conditions et confidentialité</span></span>${CHEV}</a>
+  <button class="row" id="bOut"><span class="tx"><span class="t1" style="color:var(--red)">Se déconnecter</span></span></button></div>`;
+}
+function renderAll(){renderNav();renderChips();renderList();renderRev();renderCpt();if(S.ev&&(desk()||$('#det').classList.contains('open')))renderDet()}
+
+/* ---------- Navigation empilée (mobile) : l'écran entre par la droite et repart par la droite ---------- */
+const det=$('#det');let W=innerWidth;
+const spD=new Spring(W,x=>{det.style.transform=`translateX(${x}px)`},{response:.38});
+function openDet(id){S.ev=id;renderDet();if(desk()){renderList();return}det.scrollTop=0;W=innerWidth;det.classList.add('open');if(spD.x>=W-1)spD.set(W);spD.go(0)}
+function closeDet(v=0){W=innerWidth;spD.go(W,v,()=>det.classList.remove('open'))}
+$('#bBack').addEventListener('click',()=>closeDet());
+{let drag=false,ox=0;const tr=tracker();
+ det.addEventListener('pointerdown',e=>{if(desk()||e.clientX>28)return;drag=true;ox=e.clientX-spD.x;det.setPointerCapture(e.pointerId);tr.reset();tr.add(e.clientX,e.timeStamp)});
+ det.addEventListener('pointermove',e=>{if(!drag)return;let x=e.clientX-ox;if(x<0)x=-rubber(-x,W);spD.set(x);tr.add(e.clientX,e.timeStamp)});
+ const end=()=>{if(!drag)return;drag=false;const v=tr.vel(),p=spD.x+project(v);if(p>W/2)closeDet(v);else spD.go(0,v)};
+ det.addEventListener('pointerup',end);det.addEventListener('pointercancel',end);}
+det.addEventListener('scroll',()=>$('#nb').classList.toggle('sc',det.scrollTop>40),{passive:true});
+addEventListener('resize',()=>{if(!desk()&&!det.classList.contains('open'))spD.set(innerWidth)});
+
+/* ---------- Feuille (bottom sheet) : elle suit le doigt, et la vitesse du geste décide ---------- */
+const sheet=$('#sheet'),scrim=$('#scrim');let H=400;
+const spS=new Spring(800,y=>{sheet.style.transform=`translateY(${Math.max(y,-40)}px)`;scrim.style.opacity=Math.max(0,Math.min(1,1-y/H))},{response:.34});
+function openSheet(kind){fillSheet(kind);sheet.style.visibility=scrim.style.visibility='visible';H=sheet.offsetHeight;if(!spS.raf&&spS.x>0)spS.set(H+20);sheet.classList.add('up');spS.go(0);setTimeout(()=>sheet.querySelector('h2')?.focus?.(),50)}
+function closeSheet(v=0){sheet.classList.remove('up');spS.go(H+20,v,()=>{if(!sheet.classList.contains('up')){sheet.style.visibility=scrim.style.visibility='hidden';S.pending=null}})}
+scrim.addEventListener('click',()=>closeSheet());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('up'))closeSheet()});
+{let drag=false,oy=0;const tr=tracker(),g=$('#grab');
+ g.addEventListener('pointerdown',e=>{drag=true;oy=e.clientY-spS.x;g.setPointerCapture(e.pointerId);tr.reset();tr.add(e.clientY,e.timeStamp)});
+ g.addEventListener('pointermove',e=>{if(!drag)return;let y=e.clientY-oy;if(y<0)y=-rubber(-y,H);spS.set(y);tr.add(e.clientY,e.timeStamp)});
+ const end=()=>{if(!drag)return;drag=false;const v=tr.vel(),p=spS.x+project(v);if(p>H/2)closeSheet(v);else spS.go(0,v)};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);}
+let payPlan='one';
+const modeHelp=()=>S.mode==='notif'?(iosNoHome()?iosBlock():''):callerBlock();
+const minHelp=()=>S.mins===5?"5 min, c'est serré&nbsp;: si un combat se termine très vite, on l'apprend environ 2 min après, et l'appel peut tomber juste avant l'entrée des combattants. 10 min est plus sûr.":"S'applique à tous tes réveils. Si la soirée prend de l'avance ou du retard, l'heure suit.";
+function fillSheet(kind){
+ if(kind==='hello'){$('#shBody').innerHTML=`<h2 id="shT" tabindex="-1">Avant ton premier réveil</h2><p class="sub">Un appel d'un numéro inconnu en pleine nuit, on ne décroche pas. Enregistre celui de Tunnel.</p>${callerBlock()}${IOS_REAL&&!STANDALONE?'<p class="sub">Tu préfères les notifications&nbsp;? Choisis «&nbsp;Notification&nbsp;» dans Compte&nbsp;: on t\'explique comment les activer sur iPhone.</p>':''}<button class="btn" data-close>C'est noté</button>`;return}
+ const b=$('#shBody');
+ if(kind==='wake'){b.innerHTML=`<h2 id="shT" tabindex="-1">Comment on te réveille&nbsp;?</h2>
+  <div class="grp">${Object.entries(MODES).map(([k,m])=>`<button class="row" role="radio" aria-checked="${S.mode===k}" data-mode="${k}"><span class="ck"></span><span class="tx"><span class="t1">${m.n}</span><span class="t2">${m.d}</span></span></button>`).join('')}</div>
+  <div id="modeHelp">${modeHelp()}</div>
+  <p class="lbl">Combien de minutes avant</p>
+  <div class="seg">${[5,10,15,30].map(m=>`<button data-m="${m}" aria-pressed="${S.mins===m}">${m} min${m===5?'<small>serré</small>':''}</button>`).join('')}</div>
+  <p class="sub" id="minHelp">${minHelp()}</p><button class="btn" data-close>OK</button>`;return}
+ const pe=S.pending?itemOf(S.pending).ev:evById(S.ev)||EV[0];const used=S.free&&S.pending&&pe.id!==S.free;const uN=unit(pe)[1];
+ b.innerHTML=`<h2 id="shT" tabindex="-1">${used?'Ta nuit offerte est déjà prise':'Choisis ta formule'}</h2><p class="sub">${used?`Tu l'as utilisée sur ${esc(evById(S.free).name)}. Pour ${esc(pe.name)}, choisis une formule.`:'Sans engagement. Si notre réveil part trop tard, la carte du jour est remboursée automatiquement&nbsp;; abonné au mois, on t\'offre un mois.'}</p>
+  <div class="grp">${PLANS.map(p=>`<button class="row" role="radio" aria-checked="${payPlan===p.k}" data-plan="${p.k}"><span class="ck"></span><span class="tx"><span class="t1">${p.n}</span><span class="t2">${p.k==='one'?`Tous les ${uN} de ${esc(pe.name)}${pe.items.length?'':', '+esc(pe.sub)}`:p.d}</span></span><span class="pp num">${p.p}</span></button>`).join('')}</div>
+  <div class="ph">Bouton Apple Pay / Google Pay (Stripe Express Checkout)</div>
+  <label class="chk"><input type="checkbox" id="ok2"><span>J'accepte les <a href="#cgv">conditions de vente</a> et je demande que le service démarre tout de suite&nbsp;: une fois le réveil passé, il n'y a plus de délai de rétractation.</span></label>
+  <button class="btn" id="bPay" disabled>${REAL?'Paiement bientôt disponible':'Payer '+PLANS.find(p=>p.k===payPlan).p}</button><p class="fine">${REAL?'Bêta&nbsp;: le paiement en ligne ouvre au lancement.':'Maquette&nbsp;: aucun paiement n\'est encaissé.'}</p>`;
+}
+sheet.addEventListener('click',e=>{
+ const md=e.target.closest('[data-mode]');if(md){const prev=S.mode;S.mode=md.dataset.mode;$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x===md));$('#modeHelp').innerHTML=modeHelp();renderAll();if(REAL)savePrefs(prev);return}
+ const m=e.target.closest('[data-m]');if(m){S.mins=+m.dataset.m;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===m));$('#minHelp').innerHTML=minHelp();renderAll();if(REAL)savePrefs(S.mode);return}
+ const p=e.target.closest('[data-plan]');if(p){payPlan=p.dataset.plan;$$('[data-plan]').forEach(x=>x.setAttribute('aria-checked',x===p));$('#bPay').textContent='Payer '+PLANS.find(x=>x.k===payPlan).p;return}
+ if(e.target.closest('[data-close]'))closeSheet();
+ if(e.target.closest('#bPay')){if(REAL){toast('Paiement en ligne bientôt disponible');return}const b=$('#bPay');b.disabled=true;b.innerHTML='<span class="spin"></span>';setTimeout(()=>{const k=S.pending;S.pending=null;
+   if(payPlan==='one'&&k){S.paid=S.paid||new Set();S.paid.add(itemOf(k).ev.id)}else if(payPlan!=='one')S.plan=payPlan;
+   if(k)S.on.add(k);closeSheet();renderAll();toast(k?`Carte débloquée · ${modeWord().toLowerCase()} à ${tm(callAt(itemOf(k).f))}`:'Formule activée')},1000)}
+});
+sheet.addEventListener('change',e=>{if(e.target.id==='ok2')$('#bPay').disabled=REAL||!e.target.checked});
+
+/* ---------- Actions ---------- */
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function unlocked(evId){const e=evById(evId);return (e&&e.launch)||S.plan||(S.paid&&S.paid.has(evId))}
+// Nuit offerte rendue si plus aucun réveil sur la soirée et qu'elle n'a pas commencé.
+// Un réveil encore actif sur une autre soirée offerte à venir la reprend (même règle que le moteur).
+const evStart=e=>{const t=e.items.filter(f=>f.t).map(f=>Date.parse(f.t));return t.length?Math.min(...t):Infinity};
+function giveBack(ev){if(!ev||S.free!==ev.id||ev.items.some(f=>S.on.has(f.k))||evStart(ev)<=Date.now())return;
+ const o=EV.find(e=>e.launch&&e.id!==ev.id&&evStart(e)>Date.now()&&e.items.some(f=>S.on.has(f.k)));S.free=o?o.id:null}
+function toggle(k,btn){
+ if(REAL)return toggleReal(k,btn);
+ if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');giveBack(itemOf(k).ev);setTimeout(renderAll,180);toast('Réveil retiré');return}
+ const {ev,f}=itemOf(k);
+ if(ev.launch){if(!S.free&&!S.plan)S.free=ev.id}            // soirée offerte : gratuite, mais utilise la nuit offerte si dispo
+ else if(!unlocked(ev.id)){if(!S.free)S.free=ev.id;else if(S.free!==ev.id){S.pending=k;payPlan='one';openSheet('pay');return}}
+ S.on.add(k);btn&&btn.setAttribute('aria-checked','true');
+ if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+ setTimeout(renderAll,180);toast(`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${tm(callAt(f))}`);
+}
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const tab=t.closest('[data-tab]');if(tab){S.tab=tab.dataset.tab;['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!==S.tab);renderAll();scrollTo(0,0);return}
+ const o=t.closest('[data-sp]');if(o){S.sp=+o.dataset.sp;renderChips();renderList();return}
+ const ev=t.closest('[data-ev]');if(ev){openDet(ev.dataset.ev);return}
+ const w=t.closest('[data-watch]');if(w){const id=w.dataset.watch,on=!S.watch.has(id);on?S.watch.add(id):S.watch.delete(id);w.setAttribute('aria-checked',on);setTimeout(renderAll,180);toast(on?'On te prévient dès que le programme sort':'Alerte retirée');return}
+ const sw=t.closest('.sw[data-k]');if(sw){toggle(sw.dataset.k,sw);return}
+ const sh=t.closest('[data-sheet]');if(sh&&!sheet.contains(sh)){if(sh.dataset.sheet==='pay')payPlan='month';openSheet(sh.dataset.sheet);return}
+ if(t.closest('[data-contact]')){addContact();return}
+ if(t.closest('#launchBanner')){const L=launchEv();if(L){S.sp=0;renderChips();openDet(L.id)}return}
+ if(t.closest('#bPush')){enablePush().then(ok=>{if(ok){S.hasPush=true;renderBanners();toast('Notifications activées')}});return}
+ if(t.closest('#cpNum')){toast('Le numéro sera communiqué avant le lancement');return}
+ if(t.closest('#bOut')){reset();return}
+});
+/* retour visuel dès le toucher, avant le relâchement */
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('.sw'))r.classList.add('press')});
+['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,()=>$$('.row.press').forEach(r=>r.classList.remove('press')),true));
+
+function reset(){if(REAL&&SB){SB.auth.signOut();clearInterval(refreshT)}Object.assign(S,{tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null,iosSim:false,hasPush:false});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
+
+/* ================= Mode réel (Supabase) ================= */
+let refreshT=0;
+const PARIS_D=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'});
+const DAY=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',day:'numeric',month:'short'});
+const LONG=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'});
+const WD=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric'});
+const H24=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',hour12:false});
+function evName(e){const pre=String(e.title||'').split(':')[0].trim();return /fight night/i.test(pre)&&e.city?`${e.org.toUpperCase()} ${e.city}`:pre||e.title}
+function toEv(e,fs){
+ const items=fs.filter(f=>f.event_id===e.id).sort((a,b)=>b.run_order-a.run_order).map(f=>({k:f.id,a:f.fighter_a,b:f.fighter_b,
+   r:[f.is_main?'Combat principal':'',f.is_title?'titre':'',f.weight_class||''].filter(Boolean).join(' · '),t:f.eta||null,
+   ca:f.country_a||null,cb:f.country_b||null,ia:f.image_a||null,ib:f.image_b||null}));
+ const st=e.starts_at?new Date(e.starts_at):null,last=items[0]&&items[0].t?new Date(items[0].t):st;
+ const night=st&&last&&PARIS_D.format(last)!==PARIS_D.format(st)&&+H24.format(last)<12;
+ const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
+ return{id:e.id,org:e.org||'',sport:e.sport||'MMA',name:evName(e),city:e.city||'',place:[e.venue,e.city].filter(Boolean).join(', ')||'Lieu à venir',
+  date:st?PARIS_D.format(st):'9999-12-31',day:st?DAY.format(st):'',
+  when:st?(night?`Nuit du ${WD.format(st)} au ${LONG.format(last)}`:`${cap1(LONG.format(st))}, en soirée`):'Date à venir',
+  info:e.main_card_at?`Carte principale vers ${hm(new Date(e.main_card_at))}, heure de Paris`:st?`Début vers ${hm(st)}, heure de Paris`:'Horaire à venir',
+  note:e.mode==='fallback'?'Direct indisponible : appel à l’heure estimée.':'',launch:!!e.free_for_all,items};
+}
+async function loadReal(){
+ const since=new Date(Date.now()-10*3600e3).toISOString();
+ const{data:evs,error}=await SB.from('events').select('id,org,sport,title,city,venue,starts_at,main_card_at,status,mode,free_for_all').not('status','in','(completed,cancelled)').gte('starts_at',since).order('starts_at').limit(60);
+ if(error){toast('Connexion au serveur impossible');return}
+ const ids=(evs||[]).map(e=>e.id);
+ const{data:fs}=ids.length?await SB.from('fights').select('id,event_id,run_order,fighter_a,fighter_b,weight_class,is_title,is_main,status,eta,country_a,country_b,image_a,image_b').in('event_id',ids).neq('status','cancelled'):{data:[]};
+ const{data:al}=await SB.from('alarms').select('fight_id,status').in('status',['pending','retry','sending']);
+ const{data:pr}=await SB.from('profiles').select('phone,default_minutes,default_mode,plan,plan_until,free_event_id,push_subscription').maybeSingle();
+ EV=(evs||[]).map(e=>toEv(e,fs||[]));reindex();
+ S.on=new Set((al||[]).map(a=>a.fight_id));
+ if(pr){S.mins=pr.default_minutes;S.mode=pr.default_mode;S.free=pr.free_event_id;S.hasPush=!!pr.push_subscription;
+  S.plan=pr.plan&&(pr.plan==='beta'||!pr.plan_until||new Date(pr.plan_until)>new Date())?pr.plan:null;
+  if(pr.phone&&!S.tel)S.tel=pretty(pr.phone)}
+ if(S.ev&&!EV.some(e=>e.id===S.ev))S.ev=EV[0]&&EV[0].id;
+ if(!$('#vApp').hidden)renderAll();
+}
+function startRefresh(){clearInterval(refreshT);refreshT=setInterval(()=>{if(document.visibilityState==='visible')loadReal()},60000)}
+async function toggleReal(k,btn){
+ const on=S.on.has(k);btn&&btn.setAttribute('aria-checked',String(!on));
+ if(on){const{data:cd,error}=await SB.rpc('cancel_alarm',{p_fight:k});if(error){btn&&btn.setAttribute('aria-checked','true');toast('Erreur, réessaie');return}
+  S.on.delete(k);const it0=itemOf(k);if(cd&&cd.free_night_back)S.free=null;else if(it0)giveBack(it0.ev);
+  setTimeout(renderAll,180);toast(cd&&cd.free_night_back?'Réveil retiré · ta nuit offerte est de nouveau dispo':'Réveil retiré');return}
+ const{data,error}=await SB.rpc('book_alarm',{p_fight:k});
+ if(error||!data){btn&&btn.setAttribute('aria-checked','false');toast('Erreur, réessaie');return}
+ if(!data.ok){btn&&btn.setAttribute('aria-checked','false');
+  if(data.reason==='payment_required'){S.free=data.free_event;S.pending=k;payPlan='one';openSheet('pay')}
+  else toast(data.reason==='fight_over'?'Ce combat est déjà passé':data.reason==='fight_started'?'Ce combat a déjà commencé':'Impossible pour ce combat');return}
+ const it=itemOf(k);if(!S.free&&!S.plan&&it)S.free=it.ev.id;
+ S.on.add(k);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+ setTimeout(renderAll,180);
+ toast(data.call_at?`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${hm(new Date(data.call_at))}`:'Réveil enregistré : l’heure suivra l’horaire');
+}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function enablePush(){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!CFG.vapidPublic){
+   toast(/iPhone|iPad/.test(navigator.userAgent)?'Sur iPhone : ajoute Tunnel à l’écran d’accueil, puis réessaie':'Notifications indisponibles ici : on t’appellera');return false}
+  if(await Notification.requestPermission()!=='granted'){toast('Notifications refusées : on t’appellera');return false}
+  const reg=await navigator.serviceWorker.register('sw.js');
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapidPublic)});
+  const{error}=await SB.rpc('save_push',{p_sub:sub.toJSON()});if(!error)S.hasPush=true;return !error;
+ }catch(_){toast('Notifications impossibles : on t’appellera');return false}
+}
+async function savePrefs(prevMode){
+ // iPhone hors écran d'accueil : on garde « Notification » (le tuto s'affiche) et le moteur appelle en attendant.
+ if(S.mode==='notif'&&prevMode!=='notif'&&!iosNoHome()&&!(await enablePush())){S.mode='call';$$('[data-mode]').forEach(x=>x.setAttribute('aria-checked',x.dataset.mode==='call'));const mh=$('#modeHelp');if(mh)mh.innerHTML=modeHelp();renderAll()}
+ const{error}=await SB.rpc('set_prefs',{p_minutes:S.mins,p_mode:S.mode});if(error)toast('Réglage non enregistré, réessaie');else loadReal();
+}
+function loadScript(src){return new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)})}
+if(REAL){
+ loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js').then(async()=>{
+  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  const{data}=await SB.auth.getSession();
+  if(data&&data.session){S.e164=data.session.user.phone?'+'+String(data.session.user.phone).replace(/^\+/,''):'';await loadReal();showApp();startRefresh()}
+ }).catch(()=>toast('Chargement impossible : vérifie ta connexion'));
+}
+if(/[?&]demo/.test(location.search))$('#tw').hidden=false;
+$('#twb').addEventListener('click',()=>{const on=$('#tw').classList.toggle('on');$('#twb').setAttribute('aria-expanded',on)});
+$('#tw').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;const k=b.dataset.tw;
+ if(k==='used'){S.free='dal';S.plan=null;toast('Nuit offerte : déjà prise sur UFC Dallas')}
+ if(k==='sub'){S.plan='month';toast('Abonné au mois')}
+ if(k==='ios'){S.iosSim=true;S.mode='notif';toast('iPhone simulé : ouvre Compte → Type de réveil')}
+ if(k==='reset'){reset()}
+ $('#tw').classList.remove('on');if(!$('#vApp').hidden)renderAll()});
+}
+</script>
+</body>
+</html>
