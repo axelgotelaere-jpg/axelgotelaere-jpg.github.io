@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tunnel</title>
-<meta name="description" content="Tunnel t'appelle ou t'envoie une notification quelques minutes avant ton combat ou ton match, même en pleine nuit. MMA, boxe, tennis, ping-pong.">
+<meta name="description" content="Tunnel t'appelle ou t'envoie une notification quelques minutes avant ton combat, même en pleine nuit. MMA pour le lancement ; boxe, tennis et ping-pong bientôt.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://axelgotelaere-jpg.github.io/tunnel/">
+<meta property="og:title" content="Tunnel · Paul vs Doumbé offert le 24 décembre">
+<meta property="og:description" content="On t'appelle avant le combat principal. Gratuit pour le lancement.">
+<meta property="og:image" content="https://axelgotelaere-jpg.github.io/tunnel/og-lancement.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Affiche Tunnel : Paul contre Doumbé, jeudi 24 décembre, gratuit">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E1220">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -115,6 +124,50 @@ a.row{color:inherit;text-decoration:none}
 .banner.lb b{color:var(--red)}
 .banner .mini{flex:none;min-height:34px;padding:0 14px;border-radius:999px;background:var(--red);color:var(--bg);font-weight:600;font-size:15px}
 .row.soon .t1,.row.soon .t2{opacity:.45}
+/* Affiche maison : visuel 100 % fait maison (aucune photo sans autorisation) */
+.poster{position:relative;display:block;width:100%;overflow:hidden;border-radius:18px;padding:18px 18px 16px;text-align:left;color:var(--ink);
+ background:var(--row);background:linear-gradient(155deg,color-mix(in srgb,var(--tint) 42%,transparent) -8%,transparent 58%),var(--row);transition:transform .1s ease-out}
+button.poster:active{transform:scale(.985)}
+.poster::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 2px,transparent 2px 15px)}
+.poster>*{position:relative;z-index:1}
+.poster .kick{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tint)}
+.poster .kick i{width:7px;height:7px;border-radius:50%;background:var(--tint)}
+.poster .ttl{display:block;margin-top:8px;font-size:40px;line-height:.92;font-weight:800;letter-spacing:-.025em;text-transform:uppercase;font-stretch:condensed;overflow-wrap:anywhere}
+.poster .sub{margin-top:8px;font-size:15px;line-height:1.4;color:var(--mute)}
+.poster .foot2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.cd{display:inline-flex;align-items:baseline;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.3);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd small{font-size:13px;font-weight:600;color:var(--mute)}
+.cd.live{background:var(--red);color:var(--bg)}.cd.live small{color:inherit}
+.poster .go{font-size:15px;font-weight:600;color:var(--tint);white-space:nowrap}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin-top:18px}
+.vs .fx{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.ini{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:rgba(0,0,0,.28);border:2px solid var(--tint);font-weight:800;font-size:22px;letter-spacing:.02em;overflow:hidden}
+.ini img{width:100%;height:100%;object-fit:cover}
+.vs .fn{display:block;font-size:13px;line-height:1.15;color:var(--mute)}
+.vs .ln{display:block;margin-top:2px;font-size:19px;line-height:1.02;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);font-stretch:condensed;overflow-wrap:anywhere}
+.vs .x{align-self:center;margin-top:-26px;font-size:17px;font-weight:900;font-style:italic;color:var(--tint)}
+.poster.sm .ttl{font-size:30px}.poster.sm .ini{width:52px;height:52px;font-size:18px}.poster.sm .vs .ln{font-size:16px}.poster.sm .vs .x{margin-top:-18px}
+.flag{display:inline-block;flex:none;width:20px;height:15px;border-radius:2px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.14);object-fit:cover}
+.vs .fn .flag{margin-right:4px}
+.t1 .flag{margin-right:6px}.t1 .vsw{margin:0 4px;color:var(--mute);font-weight:500}
+.dt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:50px;border-radius:11px;background:var(--row2);background:color-mix(in srgb,var(--tint) 20%,transparent);color:var(--tint)}
+.dt b{font-size:20px;line-height:1;font-weight:800;color:var(--ink)}.dt small{margin-top:2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.row.soon .dt{filter:grayscale(1);opacity:.5}
+.hero{margin:4px 0 6px}
+.frise{position:relative;height:96px;margin:0 6px}
+.frise .ax{position:absolute;left:0;right:0;top:44px;height:2px;border-radius:2px;background:var(--row2)}
+.frise .tk{position:absolute;top:40px;width:1px;height:10px;background:var(--sep)}
+.frise .hl{position:absolute;top:54px;transform:translateX(-50%);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.frise .dot{position:absolute;top:45px;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--mute)}
+.frise .dot.mn{width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--tint);box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 25%,transparent)}
+.frise .lb{position:absolute;top:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.frise .lb span{color:var(--mute);font-weight:500}
+.frise .al{position:absolute;top:72px;padding:2px 8px;border-radius:999px;background:var(--red);color:var(--bg);font-size:12px;font-weight:700;white-space:nowrap}
+.frise .am{position:absolute;top:36px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--red)}
+.frise .al::first-letter{text-transform:uppercase}
+.frise .now{position:absolute;top:30px;width:2px;height:30px;background:var(--ink);border-radius:2px}
+.frisecard{padding:14px 12px 4px}
+@media(min-width:900px){.poster .ttl{font-size:52px}.ini{width:84px;height:84px;font-size:28px}.vs .ln{font-size:24px}}
 .row .tr .tg{display:block;color:var(--mute);font-weight:600;font-size:13px}
 .row .tr .tg.of{color:var(--red)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + var(--bot));background:rgba(14,18,32,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-top:1px solid var(--sep)}
@@ -375,6 +428,61 @@ $('#fCode').addEventListener('submit',async e=>{e.preventDefault();if($('#otp').
 function renderNav(){const h=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('');$('#tabbar').innerHTML=h;$('.snav').innerHTML=h}
 function renderChips(){$('#chips').innerHTML=SPORTS.map((o,i)=>`<button data-sp="${i}" aria-pressed="${S.sp===i}">${o}</button>`).join('')}
 const evCount=ev=>ev.items.filter(f=>S.on.has(f.k)).length;
+/* ---------- Affiche maison ---------- */
+const FLAG_SVG={"fr":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#002654\" d=\"M0 0h213.3v480H0z\"/> <path fill=\"#fff\" d=\"M213.3 0h213.4v480H213.3z\"/> <path fill=\"#ce1126\" d=\"M426.7 0H640v480H426.7z\"/> </svg>","us":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#bd3d44\" d=\"M0 0h640v480H0\"/> <path stroke=\"#fff\" stroke-width=\"37\" d=\"M0 55.3h640M0 129h640M0 203h640M0 277h640M0 351h640M0 425h640\"/> <path fill=\"#192f5d\" d=\"M0 0h364.8v258.5H0\"/> <marker id=\"us-a\" markerHeight=\"30\" markerWidth=\"30\"> <path fill=\"#fff\" d=\"m14 0 9 27L0 10h28L5 27z\"/> </marker> <path fill=\"none\" marker-mid=\"url(#us-a)\" d=\"m0 0 16 11h61 61 61 61 60L47 37h61 61 60 61L16 63h61 61 61 61 60L47 89h61 61 60 61L16 115h61 61 61 61 60L47 141h61 61 60 61L16 166h61 61 61 61 60L47 192h61 61 60 61L16 218h61 61 61 61 60z\"/> </svg>","gb":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#012169\" d=\"M0 0h640v480H0z\"/> <path fill=\"#fff\" d=\"M0 0h80l560 420v60h-80L0 60Zm560 0h80v60L80 480H0v-60Z\"/> <path fill=\"#c8102e\" d=\"M373.3 240 640 440v40L320 240ZM320 280 53.3 480H0l320-240ZM0 0l320 240h-53.3L0 40Zm586.7 0H640L320 240v-40Z\"/> <path fill=\"#fff\" d=\"M240 0v480h160V0zM0 160v160h640V160z\"/> <path fill=\"#c8102e\" d=\"M272 0v480h96V0zM0 192v96h640v-96z\"/> </svg>","pl":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <g fill-rule=\"evenodd\"> <path fill=\"#fff\" d=\"M0 0h640v240H0z\"/> <path fill=\"#dc143c\" d=\"M0 240h640v240H0z\"/> </g> </svg>","cz":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#fff\" d=\"M0 0h640v240H0z\"/> <path fill=\"#d7141a\" d=\"M0 240h640v240H0z\"/> <path fill=\"#11457e\" d=\"M360 240 0 0v480z\"/> </svg>","ie":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <g fill-rule=\"evenodd\" stroke-width=\"1pt\"> <path fill=\"#fff\" d=\"M0 0h640v480H0z\"/> <path fill=\"#169b62\" d=\"M0 0h213.3v480H0z\"/> <path fill=\"#ff883e\" d=\"M426.7 0H640v480H426.7z\"/> </g> </svg>","nl":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#ae1c28\" d=\"M0 0h640v160H0z\"/> <path fill=\"#fff\" d=\"M0 160h640v160H0z\"/> <path fill=\"#21468b\" d=\"M0 320h640v160H0z\"/> </svg>","ru":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#fff\" d=\"M0 0h640v160H0z\"/> <path fill=\"#0039a6\" d=\"M0 160h640v160H0z\"/> <path fill=\"#d52b1e\" d=\"M0 320h640v160H0z\"/> </svg>","se":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#005293\" d=\"M0 0h640v480H0z\"/> <path fill=\"#fecb00\" d=\"M176 0v192H0v96h176v192h96V288h368v-96H272V0z\"/> </svg>","jp":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <defs> <clipPath id=\"jp-a\"> <path fill-opacity=\".7\" d=\"M-88 32h640v480H-88z\"/> </clipPath> </defs> <g fill-rule=\"evenodd\" stroke-width=\"1pt\" clip-path=\"url(#jp-a)\" transform=\"translate(88 -32)\"> <path fill=\"#fff\" d=\"M-128 32h720v480h-720z\"/> <circle cx=\"523.1\" cy=\"344.1\" r=\"194.9\" fill=\"#bc002d\" transform=\"translate(-168.4 8.6)scale(.76554)\"/> </g> </svg>","ca":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 480\"> <path fill=\"#fff\" d=\"M150.2 0h339.7v480H150.2z\"/> <path fill=\"#d52b1e\" d=\"M0 0h150.2v480H0zm489.9 0H640v480H489.9zM326.2 374l-3-59.7a6.6 6.6 0 0 1 7.6-6.8l59.5 10.4-8-22.1a5 5 0 0 1 1.3-5l65.2-52.8-14.8-7a4.5 4.5 0 0 1-2.4-5.5l13-39.6-37.6 8a4.5 4.5 0 0 1-5-2.6l-7.3-17.1-29.3 31.4a4.5 4.5 0 0 1-7.7-4l14.1-72.8-22.6 13.1a4.5 4.5 0 0 1-6.3-1.9L320 95l-23 45.1a4.5 4.5 0 0 1-6.3 2l-22.6-13.2 14.1 72.9a4.5 4.5 0 0 1-7.7 3.9l-29.3-31.4-7.2 17a4.5 4.5 0 0 1-5 2.7l-37.6-8 12.9 39.6a4.5 4.5 0 0 1-2.4 5.5l-14.7 6.9 65.2 52.7a5 5 0 0 1 1.4 5l-8 22.2 59.4-10.4a6.6 6.6 0 0 1 7.7 6.8l-3.1 59.7z\"/> </svg>","mm":"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 640 480\"> <path fill=\"#fecb00\" d=\"M0 0h640v480H0z\"/> <path fill=\"#34b233\" d=\"M0 160h640v320H0z\"/> <path fill=\"#ea2839\" d=\"M0 320h640v160H0z\"/> <g transform=\"translate(320 256.9)scale(176.87999)\"> <path id=\"mm-a\" fill=\"#fff\" d=\"m0-1 .3 1h-.6z\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(-144)\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(-72)\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(72)\"/> <use xlink:href=\"#mm-a\" width=\"100%\" height=\"100%\" transform=\"rotate(144)\"/> </g> </svg>"};
+const NAT={'Taylor Lapilus':'fr','Mitch McKee':'us','Boris Atangana':'fr','Bryan Battle':'us','Paweł Pawlak':'pl','Piotr Kuberski':'pl','Jake Paul':'us','Cédric Doumbé':'fr','Chantelle Cameron':'gb','Mikaela Mayer':'us','Krzysztof Jotko':'pl','Makhmud Muradov':'uz','Razhabali Shaydullaev':'kg','Kyoma Akimoto':'jp','Yair Rodriguez':'mx','Steve Garcia':'us','Daniel Rodriguez':'us','Roberto Soldić':'hr','Sean Brady':'us','Gabriel Bonfim':'br','Kai Stewart':'us','Bryan Duran':'us','Joshua Van':'mm','Manel Kape':'pt','Carlos Prates':'br','Michael Morales':'ec','Quillan Salkilld':'au','Benoît Saint-Denis':'fr','Joe Pyfer':'us','Bo Nickal':'us','Sean Strickland':'us','Nassourdine Imavov':'fr','Jorge Masvidal':'us','Mike Perry':'us'};
+EV.forEach(e=>e.items.forEach(f=>{f.ca=NAT[f.a]||null;f.cb=NAT[f.b]||null}));
+let COUNTRY=null;try{COUNTRY=new Intl.DisplayNames(['fr'],{type:'region'})}catch(_){}
+function flag(cc){if(!cc)return'';cc=String(cc).toLowerCase();if(!/^[a-z]{2}$/.test(cc))return'';let nm='';try{nm=COUNTRY?COUNTRY.of(cc.toUpperCase()):''}catch(_){}
+ const src=FLAG_SVG[cc]?'data:image/svg+xml,'+encodeURIComponent(FLAG_SVG[cc]):`https://cdn.jsdelivr.net/npm/flag-icons@7.9.0/flags/4x3/${cc}.svg`;
+ return `<img class="flag" src="${src}" alt="${esc(nm)}" title="${esc(nm)}" width="20" height="15" loading="lazy" decoding="async">`}
+const ORG_TINT={ufc:'#FF4B3E',pfl:'#4C8DFF',oktagon:'#F2C230',ksw:'#3FD07F',rizin:'#B67CFF',bkfc:'#FF8A3D',boxe:'#E8B04B',tennis:'#9BD45A',pingpong:'#38C9D6',mma:'#FF4B3E'};
+const ORG_LABEL={ufc:'UFC',pfl:'PFL',oktagon:'Oktagon',ksw:'KSW',rizin:'RIZIN',bkfc:'BKFC',boxe:'Boxe',tennis:'Tennis',pingpong:'Ping-pong',mma:'MMA'};
+function orgOf(e){const o=String(e.org||'').toLowerCase();if(ORG_TINT[o])return o;const n=String(e.name||'').toLowerCase();
+ for(const k of ['ufc','pfl','oktagon','ksw','rizin','bkfc'])if(n.includes(k))return k;
+ return e.sport==='Boxe'?'boxe':e.sport==='Tennis'?'tennis':e.sport==='Ping-pong'?'pingpong':'mma'}
+const tintOf=e=>ORG_TINT[orgOf(e)];
+const mainOf=e=>e.items[0]||null;
+const DTM=new Intl.DateTimeFormat('fr-FR',{month:'short',timeZone:'UTC'});
+function dateTile(e){const d=new Date(e.date+'T12:00:00Z');return `<span class="dt" style="--tint:${tintOf(e)}" aria-hidden="true"><b>${isNaN(d)?'?':d.getUTCDate()}</b><small>${isNaN(d)?'':DTM.format(d).replace('.','')}</small></span>`}
+const initials=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+function splitName(n){const w=String(n||'').trim().split(/\s+/);return w.length<2?['',w[0]||'']:[w.slice(0,-1).join(' '),w[w.length-1]]}
+// Photo (ia/ib) affichée seulement si fournie par la base : à remplir uniquement avec une autorisation écrite.
+function fighter(name,cc,img){const[fn,ln]=splitName(name);
+ return `<div class="fx"><span class="ini">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:esc(initials(name))}</span><span><span class="fn">${flag(cc)}${esc(fn)}</span><span class="ln">${esc(ln)}</span></span></div>`}
+// Drapeau collé au premier mot du nom (pas de drapeau orphelin en fin de ligne)
+function glue(cc,name){const fl=flag(cc);if(!fl)return esc(name);const w=String(name).split(' ');return `<span style="white-space:nowrap">${fl}${esc(w[0])}</span>${w.length>1?' '+esc(w.slice(1).join(' ')):''}`}
+function faceOff(f){if(!f)return'';return `<div class="vs">${fighter(f.a,f.ca,f.ia)}<span class="x" aria-label="contre">VS</span>${fighter(f.b,f.cb,f.ib)}</div>`}
+function cdTarget(e){const m=mainOf(e);return m&&m.t?Date.parse(m.t):null}
+function cdHTML(e){const t=cdTarget(e);if(!t)return'';const now=Date.now(),first=Math.min(...e.items.filter(f=>f.t).map(f=>Date.parse(f.t)));
+ if(now>=first-15*6e4&&now<t+45*6e4)return `<span class="cd live" data-cd="${e.id}">En cours <small>· combat principal ≈ ${hm(new Date(t))}</small></span>`;
+ if(now>=t)return'';const m=Math.round((t-now)/6e4);let v;
+ if(m<60)v=`${m} min`;else{const h=Math.floor(m/60),mm=m%60;v=h<48?`${h} h ${String(mm).padStart(2,'0')}`:`${Math.floor(h/24)} j ${h%24} h`}
+ return `<span class="cd" data-cd="${e.id}"><small>dans</small>${v}</span>`}
+function heroEv(list){const now=Date.now(),up=list.filter(e=>!e.soon&&e.items.length&&(cdTarget(e)||0)>now-45*6e4);
+ return up.find(e=>e.launch)||up[0]||null}
+function poster(e,{button=false,small=false}={}){const m=mainOf(e),tag=button?'button':'div',o=orgOf(e);
+ const kick=e.launch?'Offre de lancement · gratuit':button?'Prochaine soirée':ORG_LABEL[o]+(o===e.sport.toLowerCase()||o==='boxe'?'':' · '+e.sport);
+ const sub=button?`${esc(e.day)} · ${esc(e.city)}${m&&m.t?` · combat principal ≈ ${hm(new Date(m.t))}`:''}`:`${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}`;
+ return `<${tag} class="poster${small?' sm':''}${button?' hero':''}" style="--tint:${tintOf(e)}" ${button?`data-ev="${e.id}" aria-label="${esc(e.name)}, ${esc(e.day)}"`:''}>
+  <span class="kick"><i></i>${esc(kick)}</span>${button?`<span class="ttl">${esc(e.name)}</span>`:`<h1 class="ttl">${esc(e.name)}</h1>`}<span class="sub" style="display:block">${sub}</span>
+  ${faceOff(m)}<span class="foot2">${cdHTML(e)}${button?`<span class="go">Voir la carte ›</span>`:''}</span></${tag}>`}
+function frise(e){const its=e.items.filter(f=>f.t);if(its.length<2)return'';
+ const T=its.map(f=>Date.parse(f.t)),al=its.filter(f=>S.on.has(f.k)).map(f=>({f,t:callAt(f).getTime()}));
+ const t0=Math.min(...T,...al.map(a=>a.t))-20*6e4,t1=Math.max(...T)+35*6e4,span=t1-t0,X=t=>((t-t0)/span*100).toFixed(2)+'%';
+ const step=span>7*36e5?2:1,h0=new Date(t0);h0.setMinutes(0,0,0);let ticks='';
+ for(let t=h0.getTime()+36e5;t<t1;t+=36e5){ticks+=`<span class="tk" style="left:${X(t)}"></span>`;const hh=parseInt(H24.format(new Date(t)),10);if(hh%step===0)ticks+=`<span class="hl" style="left:${X(t)}">${hh} h</span>`}
+ const m=its[0],mx=(Date.parse(m.t)-t0)/span*100,lbPos=mx>55?`right:${Math.max(0,100-mx-2).toFixed(2)}%;text-align:right`:`left:${Math.max(0,mx-2).toFixed(2)}%`;
+ const dots=its.map((f,i)=>`<span class="dot${i===0?' mn':''}" style="left:${X(Date.parse(f.t))}" title="${esc(f.a)} vs ${esc(f.b)} ≈ ${hm(new Date(f.t))}"></span>`).join('');
+ const now=Date.now(),nowM=now>t0&&now<t1?`<span class="now" style="left:${X(now)}" title="Maintenant"></span>`:'';
+ al.sort((a,b)=>a.t-b.t);
+ const marks=al.map(a=>`<span class="am" style="left:${X(a.t)}"></span>`).join('');
+ const a0=al[0],p0=a0?(a0.t-t0)/span*100:0;
+ const alarms=a0?`<span class="al" style="${p0>60?`right:${Math.max(0,100-p0-4).toFixed(2)}%`:`left:${Math.max(0,p0-4).toFixed(2)}%`}">${al.length>1?'1er ':''}${S.mode==='call'?'appel':'notif'} ${hm(new Date(a0.t))}${al.length>1?` · +${al.length-1}`:''}</span>`:'';
+ const lab=`${esc(splitName(m.a)[1]||m.a)} vs ${esc(splitName(m.b)[1]||m.b)}`;
+ return `<p class="hd">La nuit en un coup d'œil</p><div class="grp frisecard" style="--tint:${tintOf(e)}"><div class="frise" role="img" aria-label="Frise de la soirée : ${lab} vers ${hm(new Date(m.t))}${al.length?', '+al.length+' réveil'+(al.length>1?'s':'')+' prévu'+(al.length>1?'s':''):''}">
+  <span class="ax"></span>${ticks}${marks}${dots}${nowM}<span class="lb" style="${lbPos}">${lab}<span> ≈ ${hm(new Date(m.t))}</span></span>${alarms}</div></div>`}
+setInterval(()=>{document.querySelectorAll('[data-cd]').forEach(el=>{const e=evById(el.dataset.cd);if(e){const n=cdHTML(e);if(n)el.outerHTML=n;else el.remove()}})},30000);
 const MON=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 function subLine(e){const n=e.items.length;if(e.soon)return `${e.sport} · bientôt sur Tunnel`;if(!n)return `${e.sport} · ${e.sub}`;const c=`${n} ${unit(e)[n>1?1:0]}`;return e.sport==='Boxe'?`${e.city} · ${c}`:`${vs(e.items[0])} · ${c}`}
@@ -390,25 +498,26 @@ function renderList(){
  renderBanners();
  if(!list.length){const soon=SOON_SPORTS.includes(SPORTS[S.sp]);$('#evList').innerHTML=soon?`<div class="empty"><b>Le ${esc(SPORTS[S.sp].toLowerCase())} arrive bientôt</b>On ajoute un sport dès qu'on a une source fiable pour suivre les matchs en direct. Au lancement, Tunnel suit le MMA.</div>`:`<div class="empty"><b>Aucune affiche ${esc(SPORTS[S.sp])} pour l'instant</b>Elle apparaîtra ici dès qu'elle sera annoncée.</div>`;return}
  const g={};list.forEach(e=>(g[e.date.slice(0,7)]=g[e.date.slice(0,7)]||[]).push(e));
- $('#evList').innerHTML=Object.entries(g).map(([m,l])=>`<p class="hd">${cap(MON.format(new Date(m+'-01T00:00:00Z')))}</p><div class="grp">${l.map(e=>{const n=evCount(e);
+ const H=heroEv(list);if(H&&H.launch)$('#launchBanner').hidden=true;
+ $('#evList').innerHTML=(H?poster(H,{button:true,small:true}):'')+Object.entries(g).map(([m,l])=>`<p class="hd">${cap(MON.format(new Date(m+'-01T00:00:00Z')))}</p><div class="grp">${l.map(e=>{const n=evCount(e);
    const tag=n?`<b>${n} réveil${n>1?'s':''}</b>`:e.launch?'<span class="tg of">Offert</span>':e.soon?'<span class="tg">Bientôt</span>':S.watch.has(e.id)?'<b>suivi</b>':'';
-   return `<button class="row${e.soon?' soon':''}" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}><span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${tag}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">${REAL?'Heures de Paris estimées, mises à jour en direct pendant la soirée.':'Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.'} Boxe (hors BKFC), tennis et ping-pong&nbsp;: bientôt.</p>`;
+   return `<button class="row${e.soon?' soon':''}" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}>${dateTile(e)}<span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${tag}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">${REAL?'Heures de Paris estimées, mises à jour en direct pendant la soirée.':'Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.'} Boxe (hors BKFC), tennis et ping-pong&nbsp;: bientôt.</p>`;
 }
 function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant${S.mins===5?' <span class="t2" style="margin:0">· serré</span>':''}</span>${CHEV}</button></div>`}
 function renderDet(){
  const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
  $('#nbT').textContent=e.sub?`${e.name} · ${e.sub}`:e.name;
- let h=`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.items.length?'':esc(e.sub)+'<br>'}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>`;
+ let h=e.items.length?poster(e):`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.sub?esc(e.sub)+'<br>':''}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>`;
  if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Ta première nuit offerte reste pour plus tard.</span></div>`;
  if(e.soon){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Bientôt sur Tunnel</b>Au lancement, Tunnel suit le MMA en direct. ${e.sport==='Boxe'?'Pour cette boxe':e.sport==='Tennis'?'Pour le tennis':'Pour le ping-pong'}, on n'a pas encore de source fiable pour savoir quand ton ${u1} commence&nbsp;: on préfère ne pas te réveiller au hasard.</p><div class="row"><span class="tx"><span class="t1">Me prévenir à l'ouverture</span><span class="t2">Une notification quand on peut te réveiller pour ce sport</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir quand ce sport arrive"></button></div></div>`;
   $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');return}
- h+=wakeRow();
+ h+=wakeRow()+frise(e);
  if(!e.items.length){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Pas encore publié</b>${esc(e.tba)}</p><div class="row"><span class="tx"><span class="t1">Me prévenir à sa sortie</span><span class="t2">Une notification dès que les ${uN} sont connus</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir à la sortie du programme"></button></div></div>`;
  }else{
   h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).map(({f,i})=>{const k=f.k,on=S.on.has(k);
-   return `<div class="row"><span class="tx"><span class="t1">${esc(f.a)} vs ${esc(f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${tm(callAt(f))}</b>`:''}${f.t?'≈ '+hm(new Date(f.t)):'Heure à venir'}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
+   return `<div class="row"><span class="tx"><span class="t1">${glue(f.ca,f.a)}<span class="vsw">vs</span>${glue(f.cb,f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${tm(callAt(f))}</b>`:''}${f.t?'≈ '+hm(new Date(f.t)):'Heure à venir'}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
   <p class="foot">${e.launch?`Gratuit pour tout le monde&nbsp;: active autant de ${uN} que tu veux.`:`0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.`}${e.note?' '+esc(e.note):''}</p>`;
  }
  $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');
@@ -544,11 +653,12 @@ const H24=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit
 function evName(e){const pre=String(e.title||'').split(':')[0].trim();return /fight night/i.test(pre)&&e.city?`${e.org.toUpperCase()} ${e.city}`:pre||e.title}
 function toEv(e,fs){
  const items=fs.filter(f=>f.event_id===e.id).sort((a,b)=>b.run_order-a.run_order).map(f=>({k:f.id,a:f.fighter_a,b:f.fighter_b,
-   r:[f.is_main?'Combat principal':'',f.is_title?'titre':'',f.weight_class||''].filter(Boolean).join(' · '),t:f.eta||null}));
+   r:[f.is_main?'Combat principal':'',f.is_title?'titre':'',f.weight_class||''].filter(Boolean).join(' · '),t:f.eta||null,
+   ca:f.country_a||null,cb:f.country_b||null,ia:f.image_a||null,ib:f.image_b||null}));
  const st=e.starts_at?new Date(e.starts_at):null,last=items[0]&&items[0].t?new Date(items[0].t):st;
  const night=st&&last&&PARIS_D.format(last)!==PARIS_D.format(st)&&+H24.format(last)<12;
  const cap1=x=>x.charAt(0).toUpperCase()+x.slice(1);
- return{id:e.id,sport:e.sport||'MMA',name:evName(e),city:e.city||'',place:[e.venue,e.city].filter(Boolean).join(', ')||'Lieu à venir',
+ return{id:e.id,org:e.org||'',sport:e.sport||'MMA',name:evName(e),city:e.city||'',place:[e.venue,e.city].filter(Boolean).join(', ')||'Lieu à venir',
   date:st?PARIS_D.format(st):'9999-12-31',day:st?DAY.format(st):'',
   when:st?(night?`Nuit du ${WD.format(st)} au ${LONG.format(last)}`:`${cap1(LONG.format(st))}, en soirée`):'Date à venir',
   info:e.main_card_at?`Carte principale vers ${hm(new Date(e.main_card_at))}, heure de Paris`:st?`Début vers ${hm(st)}, heure de Paris`:'Horaire à venir',
@@ -559,7 +669,7 @@ async function loadReal(){
  const{data:evs,error}=await SB.from('events').select('id,org,sport,title,city,venue,starts_at,main_card_at,status,mode,free_for_all').not('status','in','(completed,cancelled)').gte('starts_at',since).order('starts_at').limit(60);
  if(error){toast('Connexion au serveur impossible');return}
  const ids=(evs||[]).map(e=>e.id);
- const{data:fs}=ids.length?await SB.from('fights').select('id,event_id,run_order,fighter_a,fighter_b,weight_class,is_title,is_main,status,eta').in('event_id',ids).neq('status','cancelled'):{data:[]};
+ const{data:fs}=ids.length?await SB.from('fights').select('id,event_id,run_order,fighter_a,fighter_b,weight_class,is_title,is_main,status,eta,country_a,country_b,image_a,image_b').in('event_id',ids).neq('status','cancelled'):{data:[]};
  const{data:al}=await SB.from('alarms').select('fight_id,status').in('status',['pending','retry','sending']);
  const{data:pr}=await SB.from('profiles').select('phone,default_minutes,default_mode,plan,plan_until,free_event_id,push_subscription').maybeSingle();
  EV=(evs||[]).map(e=>toEv(e,fs||[]));reindex();

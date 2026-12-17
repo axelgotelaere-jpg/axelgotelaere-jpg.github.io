@@ -57,6 +57,8 @@ button:disabled{opacity:.4}
       <div class="grid2">
         <label>Combattant 1<input id="fa"></label>
         <label>Combattant 2<input id="fb"></label>
+        <label>Pays 1 (ex. fr)<input id="ca" maxlength="2" autocapitalize="off"></label>
+        <label>Pays 2 (ex. us)<input id="cb" maxlength="2" autocapitalize="off"></label>
         <label>Rounds<input id="fr" type="number" min="1" max="12" value="6"></label>
         <label>Durée prévue (min)<input id="fd" type="number" min="1" max="90" placeholder="auto"></label>
       </div>
@@ -116,8 +118,8 @@ async function act(body){try{const r=await call('POST','',body);await loadEvent(
 $('#fights').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.confirm&&!confirm(b.dataset.confirm))return;b.disabled=true;act({action:b.dataset.a,fight_id:b.dataset.f})});
 $('#add').onclick=async()=>{const a=$('#fa').value.trim(),b=$('#fb').value.trim();if(!a||!b){alert('Indique les deux noms');return}
   $('#add').disabled=true;
-  const r=await act({action:'add_fight',event_id:$('#ev').value,fighter_a:a,fighter_b:b,rounds:+$('#fr').value,expected_min:+$('#fd').value||null,run_order:+$('#fp').value,is_main:$('#fm').checked});
-  $('#add').disabled=false;if(r&&r.ok){$('#fa').value=$('#fb').value=$('#fd').value='';$('#fm').checked=false}};
+  const r=await act({action:'add_fight',event_id:$('#ev').value,fighter_a:a,fighter_b:b,rounds:+$('#fr').value,expected_min:+$('#fd').value||null,run_order:+$('#fp').value,is_main:$('#fm').checked,country_a:$('#ca').value.trim().toLowerCase()||null,country_b:$('#cb').value.trim().toLowerCase()||null});
+  $('#add').disabled=false;if(r&&r.ok){$('#fa').value=$('#fb').value=$('#fd').value=$('#ca').value=$('#cb').value='';$('#fm').checked=false}};
 $('#ev').addEventListener('change',loadEvent);
 $('#testCall').onclick=async()=>{$('#testRes').textContent='…';const r=await act({action:'test_call',to:$('#testTo').value.trim()});$('#testRes').textContent=r&&r.sid?'Appel lancé':''};
 async function start(){
