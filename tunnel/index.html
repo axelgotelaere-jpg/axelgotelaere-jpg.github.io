@@ -70,7 +70,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <label class="tel"><span>+33</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></label>
     <p class="err" id="phErr" hidden>Il manque des chiffres. Exemple&nbsp;: 6 12 34 56 78.</p>
     <button class="btn" id="bSend" disabled>Recevoir le code</button>
-    <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé offert à tout le monde le 24&nbsp;décembre.</b> Ensuite, ta première nuit est offerte sans carte bancaire, puis 0,99&nbsp;€ la carte du jour ou 2,99&nbsp;€ par mois.</p>
+    <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé est offert à tout le monde le 24&nbsp;décembre. Si c'est ta première soirée, elle compte comme ta nuit offerte.</b> Ta première nuit est offerte sans carte bancaire, puis 0,99&nbsp;€ la carte du jour ou 2,99&nbsp;€ par mois.</p>
     <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
   </form>
 </main>
@@ -508,7 +508,7 @@ function renderDet(){
  const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
  $('#nbT').textContent=e.sub?`${e.name} · ${e.sub}`:e.name;
  let h=e.items.length?poster(e):`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.sub?esc(e.sub)+'<br>':''}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>`;
- if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Ta première nuit offerte reste pour plus tard.</span></div>`;
+ if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Si tu n'as pas encore utilisé ta nuit offerte, activer un combat ce soir l'utilise&nbsp;: la soirée suivante coûtera 0,99&nbsp;€.</span></div>`;
  if(e.soon){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Bientôt sur Tunnel</b>Au lancement, Tunnel suit le MMA en direct. ${e.sport==='Boxe'?'Pour cette boxe':e.sport==='Tennis'?'Pour le tennis':'Pour le ping-pong'}, on n'a pas encore de source fiable pour savoir quand ton ${u1} commence&nbsp;: on préfère ne pas te réveiller au hasard.</p><div class="row"><span class="tx"><span class="t1">Me prévenir à l'ouverture</span><span class="t2">Une notification quand on peut te réveiller pour ce sport</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir quand ce sport arrive"></button></div></div>`;
   $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');return}
@@ -614,11 +614,17 @@ sheet.addEventListener('change',e=>{if(e.target.id==='ok2')$('#bPay').disabled=R
 /* ---------- Actions ---------- */
 let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function unlocked(evId){const e=evById(evId);return (e&&e.launch)||S.plan||(S.paid&&S.paid.has(evId))}
+// Nuit offerte rendue si plus aucun réveil sur la soirée et qu'elle n'a pas commencé.
+// Un réveil encore actif sur une autre soirée offerte à venir la reprend (même règle que le moteur).
+const evStart=e=>{const t=e.items.filter(f=>f.t).map(f=>Date.parse(f.t));return t.length?Math.min(...t):Infinity};
+function giveBack(ev){if(!ev||S.free!==ev.id||ev.items.some(f=>S.on.has(f.k))||evStart(ev)<=Date.now())return;
+ const o=EV.find(e=>e.launch&&e.id!==ev.id&&evStart(e)>Date.now()&&e.items.some(f=>S.on.has(f.k)));S.free=o?o.id:null}
 function toggle(k,btn){
  if(REAL)return toggleReal(k,btn);
- if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');setTimeout(renderAll,180);toast('Réveil retiré');return}
+ if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');giveBack(itemOf(k).ev);setTimeout(renderAll,180);toast('Réveil retiré');return}
  const {ev,f}=itemOf(k);
- if(!unlocked(ev.id)){if(!S.free)S.free=ev.id;else if(S.free!==ev.id){S.pending=k;payPlan='one';openSheet('pay');return}}
+ if(ev.launch){if(!S.free&&!S.plan)S.free=ev.id}            // soirée offerte : gratuite, mais utilise la nuit offerte si dispo
+ else if(!unlocked(ev.id)){if(!S.free)S.free=ev.id;else if(S.free!==ev.id){S.pending=k;payPlan='one';openSheet('pay');return}}
  S.on.add(k);btn&&btn.setAttribute('aria-checked','true');
  if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
  setTimeout(renderAll,180);toast(`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${tm(callAt(f))}`);
@@ -683,14 +689,15 @@ async function loadReal(){
 function startRefresh(){clearInterval(refreshT);refreshT=setInterval(()=>{if(document.visibilityState==='visible')loadReal()},60000)}
 async function toggleReal(k,btn){
  const on=S.on.has(k);btn&&btn.setAttribute('aria-checked',String(!on));
- if(on){const{error}=await SB.rpc('cancel_alarm',{p_fight:k});if(error){btn&&btn.setAttribute('aria-checked','true');toast('Erreur, réessaie');return}
-  S.on.delete(k);setTimeout(renderAll,180);toast('Réveil retiré');return}
+ if(on){const{data:cd,error}=await SB.rpc('cancel_alarm',{p_fight:k});if(error){btn&&btn.setAttribute('aria-checked','true');toast('Erreur, réessaie');return}
+  S.on.delete(k);const it0=itemOf(k);if(cd&&cd.free_night_back)S.free=null;else if(it0)giveBack(it0.ev);
+  setTimeout(renderAll,180);toast(cd&&cd.free_night_back?'Réveil retiré · ta nuit offerte est de nouveau dispo':'Réveil retiré');return}
  const{data,error}=await SB.rpc('book_alarm',{p_fight:k});
  if(error||!data){btn&&btn.setAttribute('aria-checked','false');toast('Erreur, réessaie');return}
  if(!data.ok){btn&&btn.setAttribute('aria-checked','false');
   if(data.reason==='payment_required'){S.free=data.free_event;S.pending=k;payPlan='one';openSheet('pay')}
   else toast(data.reason==='fight_over'?'Ce combat est déjà passé':data.reason==='fight_started'?'Ce combat a déjà commencé':'Impossible pour ce combat');return}
- const it=itemOf(k);if(!S.free&&!S.plan&&it&&!it.ev.launch)S.free=it.ev.id;
+ const it=itemOf(k);if(!S.free&&!S.plan&&it)S.free=it.ev.id;
  S.on.add(k);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
  setTimeout(renderAll,180);
  toast(data.call_at?`${modeWord()} prévu${S.mode==='notif'?'e':''} à ${hm(new Date(data.call_at))}`:'Réveil enregistré : l’heure suivra l’horaire');
