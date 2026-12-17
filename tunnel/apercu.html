@@ -171,9 +171,9 @@ button.poster:active{transform:scale(.985)}
 @media(min-width:900px){.poster .ttl{font-size:52px}.ini{width:84px;height:84px;font-size:28px}.vs .ln{font-size:24px}}
 /* v8 · photos réelles (Unsplash, sans personne reconnaissable) et style plus sobre */
 .poster{background:#0b0d16;padding:0;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
-.poster::after{background:linear-gradient(180deg,rgba(9,11,19,.15) 0%,rgba(9,11,19,.45) 38%,rgba(9,11,19,.93) 78%,#0b0d16 100%);z-index:0}
-.poster .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:saturate(.85) contrast(1.05)}
-.poster>.in2{position:relative;z-index:1;padding:20px 18px 16px}
+.poster::after{background:linear-gradient(180deg,rgba(9,11,19,0) 0%,rgba(9,11,19,.18) 28%,rgba(9,11,19,.8) 58%,#0b0d16 96%);z-index:0}
+.poster .ph{position:absolute;inset:0;width:100%;height:100%;margin:0!important;object-fit:cover;object-position:center 35%;z-index:-1;filter:saturate(.9) contrast(1.05)}
+.poster>.in2{position:relative;z-index:1;padding:150px 18px 16px}.poster.sm>.in2{padding-top:110px}
 .poster .kick{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(242,239,233,.78)}
 .poster .kick i{display:none}.poster.off .kick i{display:block;background:var(--red)}
 .poster .ttl{margin-top:6px;font-size:36px;line-height:.95;font-weight:800;letter-spacing:-.015em;text-shadow:0 2px 18px rgba(0,0,0,.45)}
@@ -181,12 +181,12 @@ button.poster:active{transform:scale(.985)}
 .vs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(242,239,233,.14)}
 .vs .fx{align-items:flex-start;text-align:left;gap:6px}.vs .fx:last-child{align-items:flex-end;text-align:right}
 .vs .fn{display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(242,239,233,.7)}
-.vs .ln{font-size:22px;letter-spacing:.005em}
+.vs .ln{font-size:clamp(17px,5.6vw,22px);letter-spacing:.005em;overflow-wrap:normal;word-break:normal}
 .vs .x{margin:0 0 4px;font-size:13px;font-weight:600;font-style:normal;letter-spacing:.02em;color:rgba(242,239,233,.55)}
 .vs .ini{width:56px;height:56px;border:0}
 .cd{background:rgba(9,11,19,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(242,239,233,.12);font-size:16px}
 .poster .go{color:var(--ink);opacity:.8}
-.poster.sm{min-height:280px}.poster.sm .ttl{font-size:30px}.poster.sm .vs .ln{font-size:18px}
+.poster.sm{min-height:280px}.poster.sm .ttl{font-size:30px}.poster.sm .vs .ln{font-size:clamp(16px,5vw,18px)}
 .th{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--row2)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .row.soon .th{filter:grayscale(1);opacity:.45}
@@ -471,7 +471,7 @@ const tintOf=()=>'#FF4B3E';   // une seule couleur d'accent (plus de teintes par
 // Photos libres Unsplash (licence Unsplash : usage commercial autorisé, crédit facultatif mais affiché).
 // Aucune personne reconnaissable : villes la nuit, salles, ring. Jamais de photo de combattant sans accord écrit.
 const PHOTOS={
- dubai:{id:'photo-1623638498061-2fcab5587cb0',by:'Ahmed Galal',u:'5-2FD8DCfB0'},
+ dubai:{id:'photo-1608991156162-3c55b3cf05d3',by:'Mohammad Amin',u:'qsnfSvCdec4'},
  vegas:{id:'photo-1581351721010-8cf859cb14a4',by:'Julian Paefgen',u:'uxU_jyu9e7U'},
  dallas:{id:'photo-1625950019503-cae6a7825762',by:'Max Fray',u:'V6CQgi7Pgdc'},
  arena:{id:'photo-1771909716747-346cb2b09329',by:'ARTO SURAJ',u:'_XlTp6nHbm0'},
