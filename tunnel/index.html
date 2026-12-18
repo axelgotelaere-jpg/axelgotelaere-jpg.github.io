@@ -72,7 +72,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <div class="tel"><span class="ccw"><span id="ccLbl" aria-hidden="true">+33</span><select id="cc" aria-label="Pays du numéro"><option value="FR">France (+33)</option><option value="BE">Belgique (+32)</option><option value="CH">Suisse (+41)</option><option value="LU">Luxembourg (+352)</option><option value="MC">Monaco (+377)</option></select></span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></div>
     <p class="err" id="phErr" hidden>Ce numéro de portable n'est pas valide. Exemple&nbsp;: <span id="phEx">6 12 34 56 78</span>.</p>
     <button class="btn" id="bSend" disabled>Recevoir le code</button>
-    <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé est offert à tout le monde le 24&nbsp;décembre, sans carte bancaire.</b> Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois sauf résiliation, ou 0,99&nbsp;€ la carte du jour sans abonnement.</p>
+    <p class="note">Pas de mot de passe. <b class="lnch">Tout est gratuit, sans carte bancaire, jusqu'à l'ouverture des paiements en janvier, à commencer par Paul vs Doumbé le 24&nbsp;décembre.</b> Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois sauf résiliation, ou 0,99&nbsp;€ la carte du jour sans abonnement.</p>
     <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
   </form>
 </main>
@@ -215,7 +215,7 @@ button.poster:active{transform:scale(.985)}
       <div class="chips" id="chips"></div>
       <button id="launchBanner" class="banner lb" hidden><i></i><span id="lbTx"></span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div id="notifBanner" class="banner" hidden><i></i><span>Les notifications ne sont pas encore activées sur ce téléphone.</span><button class="mini" id="bPush">Activer</button></div>
-      <div id="freeBanner" class="banner"><i></i><span>Une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment. Paul vs Doumbé est offert à tous.</span></div>
+      <div id="freeBanner" class="banner"><i></i><span id="fbTx">Tout est gratuit jusqu'à l'ouverture des paiements en janvier. Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment.</span></div>
       <div id="evList"></div>
     </div>
 <style>
@@ -380,6 +380,8 @@ reindex();
 /* Mode réel : actif si config.js contient l'URL Supabase. Sinon, démo. */
 const CFG=window.TUNNEL_CONFIG||{};
 const REAL=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+// Tant que les paiements ne sont pas ouverts (réglage billing_live du moteur), tout est gratuit pour tout le monde.
+let FREE_ALL=true;
 let SB=null;
 const SPORTS=['Tout','MMA','Boxe','Tennis','Ping-pong'];
 const unit=e=>e.sport==='MMA'||e.sport==='Boxe'?['combat','combats']:['match','matchs'];
@@ -555,7 +557,8 @@ const launchEv=()=>EV.find(e=>e.launch);
 function renderBanners(){
  const L=launchEv();$('#launchBanner').hidden=!L;
  if(L)$('#lbTx').innerHTML=`<b>Offre de lancement</b> · ${esc(L.name)}, ${esc(L.day)}&nbsp;: gratuit pour tout le monde.`;
- $('#freeBanner').hidden=!!(S.free||S.plan);
+ $('#freeBanner').hidden=FREE_ALL?false:!!(S.free||S.plan);
+ $('#fbTx').innerHTML=FREE_ALL?'Tout est gratuit jusqu\'à l\'ouverture des paiements en janvier. Ensuite&nbsp;: une semaine d\'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment.':'Une semaine d\'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment.';
  $('#notifBanner').hidden=!(REAL&&S.mode==='notif'&&!S.hasPush&&!iosNoHome());
 }
 function renderList(){
@@ -583,7 +586,7 @@ function renderDet(){
  }else{
   h+=`<p class="hd">Tous les ${uN} · ${e.items.length}</p><div class="grp">${e.items.map((f,i)=>({f,i})).map(({f,i})=>{const k=f.k,on=S.on.has(k);
    return `<div class="row"><span class="tx"><span class="t1">${glue(f.ca,f.a)}<span class="vsw">vs</span>${glue(f.cb,f.b)}</span>${f.r?`<span class="t2">${esc(f.r)}</span>`:''}</span><span class="tr num">${on?`<b>${modeWord()} ${tm(callAt(f))}</b>`:''}${f.t?'≈ '+hm(new Date(f.t)):'Heure à venir'}</span><button class="sw" role="switch" aria-checked="${on}" data-k="${k}" aria-label="Réveil pour ${esc(f.a)} contre ${esc(f.b)}"></button></div>`}).join('')}</div>
-  <p class="foot">${e.launch?`Gratuit pour tout le monde&nbsp;: active autant de ${uN} que tu veux.`:`0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.`}${e.note?' '+esc(e.note):''}</p>`;
+  <p class="foot">${e.launch||FREE_ALL?`Gratuit pour tout le monde&nbsp;: active autant de ${uN} que tu veux.`:`0,99&nbsp;€ débloque toute la carte&nbsp;: active autant de ${uN} que tu veux, même les premiers de la soirée.`}${e.note?' '+esc(e.note):''}</p>`;
  }
  $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');
 }
@@ -678,7 +681,7 @@ sheet.addEventListener('change',e=>{if(e.target.id==='ok2')$('#bPay').disabled=R
 
 /* ---------- Actions ---------- */
 let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
-function unlocked(evId){const e=evById(evId);return (e&&e.launch)||S.plan||(S.paid&&S.paid.has(evId))}
+function unlocked(evId){const e=evById(evId);return FREE_ALL||(e&&e.launch)||S.plan||(S.paid&&S.paid.has(evId))}
 // Nuit offerte rendue si plus aucun réveil sur la soirée et qu'elle n'a pas commencé.
 // Un réveil encore actif sur une autre soirée offerte à venir la reprend (même règle que le moteur).
 const evStart=e=>{const t=e.items.filter(f=>f.t).map(f=>Date.parse(f.t));return t.length?Math.min(...t):Infinity};
@@ -688,7 +691,8 @@ function toggle(k,btn){
  if(REAL)return toggleReal(k,btn);
  if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');giveBack(itemOf(k).ev);setTimeout(renderAll,180);toast('Réveil retiré');return}
  const {ev,f}=itemOf(k);
- if(ev.launch){if(!S.free&&!S.plan)S.free=ev.id}            // soirée offerte : gratuite, mais utilise la nuit offerte si dispo
+ if(FREE_ALL){}                                                  // paiements fermés : gratuit, rien n'est consommé
+ else if(ev.launch){if(!S.free&&!S.plan)S.free=ev.id}            // soirée offerte : gratuite, mais utilise la nuit offerte si dispo
  else if(!unlocked(ev.id)){if(!S.free)S.free=ev.id;else if(S.free!==ev.id){S.pending=k;payPlan='one';openSheet('pay');return}}
  S.on.add(k);btn&&btn.setAttribute('aria-checked','true');
  if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
@@ -739,6 +743,7 @@ async function loadReal(){
  const since=new Date(Date.now()-10*3600e3).toISOString();
  const{data:evs,error}=await SB.from('events').select('id,org,sport,title,city,venue,starts_at,main_card_at,status,mode,free_for_all').not('status','in','(completed,cancelled)').gte('starts_at',since).order('starts_at').limit(60);
  if(error){toast('Connexion au serveur impossible');return}
+ {const{data:bl,error:be}=await SB.rpc('billing_live');if(!be)FREE_ALL=!bl}   // sans réponse : on reste gratuit
  const ids=(evs||[]).map(e=>e.id);
  const{data:fs}=ids.length?await SB.from('fights').select('id,event_id,run_order,fighter_a,fighter_b,weight_class,is_title,is_main,status,eta,country_a,country_b,image_a,image_b').in('event_id',ids).neq('status','cancelled'):{data:[]};
  const{data:al}=await SB.from('alarms').select('fight_id,status').in('status',['pending','retry','sending']);
