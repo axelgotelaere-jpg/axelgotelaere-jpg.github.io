@@ -72,7 +72,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <div class="tel"><span class="ccw"><span id="ccLbl" aria-hidden="true">+33</span><select id="cc" aria-label="Pays du numéro"><option value="FR">France (+33)</option><option value="BE">Belgique (+32)</option><option value="CH">Suisse (+41)</option><option value="LU">Luxembourg (+352)</option><option value="MC">Monaco (+377)</option></select></span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></div>
     <p class="err" id="phErr" hidden>Ce numéro de portable n'est pas valide. Exemple&nbsp;: <span id="phEx">6 12 34 56 78</span>.</p>
     <button class="btn" id="bSend" disabled>Recevoir le code</button>
-    <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé est offert à tout le monde le 24&nbsp;décembre. Si c'est ta première soirée, elle compte comme ta nuit offerte.</b> Ta première nuit est offerte sans carte bancaire, puis 0,99&nbsp;€ la carte du jour ou 2,99&nbsp;€ par mois.</p>
+    <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé est offert à tout le monde le 24&nbsp;décembre, sans carte bancaire.</b> Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois sauf résiliation, ou 0,99&nbsp;€ la carte du jour sans abonnement.</p>
     <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
   </form>
 </main>
@@ -215,7 +215,7 @@ button.poster:active{transform:scale(.985)}
       <div class="chips" id="chips"></div>
       <button id="launchBanner" class="banner lb" hidden><i></i><span id="lbTx"></span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div id="notifBanner" class="banner" hidden><i></i><span>Les notifications ne sont pas encore activées sur ce téléphone.</span><button class="mini" id="bPush">Activer</button></div>
-      <div id="freeBanner" class="banner"><i></i><span>Ta première nuit est offerte, sans carte bancaire. Active un combat pour l'utiliser.</span></div>
+      <div id="freeBanner" class="banner"><i></i><span>Une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment. Paul vs Doumbé est offert à tous.</span></div>
       <div id="evList"></div>
     </div>
 <style>
@@ -383,7 +383,7 @@ const REAL=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 let SB=null;
 const SPORTS=['Tout','MMA','Boxe','Tennis','Ping-pong'];
 const unit=e=>e.sport==='MMA'||e.sport==='Boxe'?['combat','combats']:['match','matchs'];
-const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'Toutes les cartes, sans engagement',p:'2,99 €'}];
+const PLANS=[{k:'one',n:'La carte du jour',p:'0,99 €'},{k:'month',n:'Au mois',d:'1 semaine d\'essai gratuit, puis 2,99 € par mois, résiliable à tout moment',p:'2,99 €'}];
 const SOON_SPORTS=['Tennis','Ping-pong'];
 const IOS_REAL=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -573,7 +573,7 @@ function renderDet(){
  const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
  $('#nbT').textContent=e.sub?`${e.name} · ${e.sub}`:e.name;
  let h=e.items.length?poster(e):`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.sub?esc(e.sub)+'<br>':''}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>`;
- if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Si tu n'as pas encore utilisé ta nuit offerte, activer un combat ce soir l'utilise&nbsp;: la soirée suivante coûtera 0,99&nbsp;€.</span></div>`;
+ if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Sans carte bancaire. Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois sauf résiliation, ou 0,99&nbsp;€ la soirée.</span></div>`;
  if(e.soon){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Bientôt sur Tunnel</b>Au lancement, Tunnel suit le MMA en direct. ${e.sport==='Boxe'?'Pour cette boxe':e.sport==='Tennis'?'Pour le tennis':'Pour le ping-pong'}, on n'a pas encore de source fiable pour savoir quand ton ${u1} commence&nbsp;: on préfère ne pas te réveiller au hasard.</p><div class="row"><span class="tx"><span class="t1">Me prévenir à l'ouverture</span><span class="t2">Une notification quand on peut te réveiller pour ce sport</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir quand ce sport arrive"></button></div></div>`;
   $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');return}
