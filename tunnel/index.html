@@ -48,7 +48,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .auth .lead{margin-top:10px;color:var(--mute);font-size:17px;line-height:1.45}
 .tel{display:flex;align-items:center;margin-top:28px;min-height:58px;background:var(--row);border-radius:14px;border:1px solid transparent;transition:border-color .15s}
 .tel:focus-within{border-color:var(--red)}
-.tel span{padding:0 4px 0 16px;color:var(--mute);font-size:20px}
+.tel .ccw{position:relative;display:flex;align-items:center;height:56px;padding:0 22px 0 16px;color:var(--mute);font-size:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 6px center;border-radius:14px 0 0 14px}
+.tel .ccw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.tel .ccw:has(select:focus-visible){outline:2px solid var(--red);outline-offset:-2px}
 .tel input{flex:1;height:56px;padding:0 16px 0 6px;border:0;background:none;font-size:20px;outline:none}
 .code{display:block;width:100%;margin-top:28px;height:64px;padding:0 0 0 .6em;border-radius:14px;border:1px solid transparent;background:var(--row);font-size:30px;letter-spacing:.6em;text-align:center;outline:none}
 .code:focus{border-color:var(--red)}
@@ -67,8 +69,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
     <svg class="mark" viewBox="36 28 184 200" aria-hidden="true"><path fill="#F2EFE9" d="M36,228 V120 A92,92 0 0 1 220,120 V228 H194 V120 A66,66 0 0 0 62,120 V228 Z"/><path fill="#FF4B3E" d="M94.32,139.36 L123.30,147.12 L119.68,160.64 L90.70,152.88 Z M132.70,147.12 L161.68,139.36 L165.30,152.88 L136.32,160.64 Z"/></svg>
     <h1 class="big">Ton numéro</h1>
     <p class="lead">On t'envoie un code par SMS. C'est aussi ce numéro qu'on appelle quand ton combat ou ton match arrive.</p>
-    <label class="tel"><span>+33</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></label>
-    <p class="err" id="phErr" hidden>Il manque des chiffres. Exemple&nbsp;: 6 12 34 56 78.</p>
+    <div class="tel"><span class="ccw"><span id="ccLbl" aria-hidden="true">+33</span><select id="cc" aria-label="Pays du numéro"><option value="FR">France (+33)</option><option value="BE">Belgique (+32)</option><option value="CH">Suisse (+41)</option><option value="LU">Luxembourg (+352)</option><option value="MC">Monaco (+377)</option></select></span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></div>
+    <p class="err" id="phErr" hidden>Ce numéro de portable n'est pas valide. Exemple&nbsp;: <span id="phEx">6 12 34 56 78</span>.</p>
     <button class="btn" id="bSend" disabled>Recevoir le code</button>
     <p class="note">Pas de mot de passe. <b class="lnch">Paul vs Doumbé est offert à tout le monde le 24&nbsp;décembre. Si c'est ta première soirée, elle compte comme ta nuit offerte.</b> Ta première nuit est offerte sans carte bancaire, puis 0,99&nbsp;€ la carte du jour ou 2,99&nbsp;€ par mois.</p>
     <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
@@ -168,6 +170,31 @@ button.poster:active{transform:scale(.985)}
 .frise .now{position:absolute;top:30px;width:2px;height:30px;background:var(--ink);border-radius:2px}
 .frisecard{padding:14px 12px 4px}
 @media(min-width:900px){.poster .ttl{font-size:52px}.ini{width:84px;height:84px;font-size:28px}.vs .ln{font-size:24px}}
+/* v8 · photos réelles (Unsplash, sans personne reconnaissable) et style plus sobre */
+.poster{background:#0b0d16;padding:0;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
+.poster::after{background:linear-gradient(180deg,rgba(9,11,19,0) 0%,rgba(9,11,19,.18) 28%,rgba(9,11,19,.8) 58%,#0b0d16 96%);z-index:0}
+.poster .pimg{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover;object-position:center 35%;z-index:-1;filter:saturate(.9) contrast(1.05)}
+.poster>.in2{position:relative;z-index:1;padding:150px 18px 16px}.poster.sm>.in2{padding-top:110px}
+.poster .kick{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(242,239,233,.78)}
+.poster .kick i{display:none}.poster.off .kick i{display:block;background:var(--red)}
+.poster .ttl{margin-top:6px;font-size:36px;line-height:.95;font-weight:800;letter-spacing:-.015em;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.poster .sub{color:rgba(242,239,233,.72)}
+.vs{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(242,239,233,.14)}
+.vs .fx{align-items:flex-start;text-align:left;gap:6px}.vs .fx:last-child{align-items:flex-end;text-align:right}
+.vs .fn{display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(242,239,233,.7)}
+.vs .ln{font-size:clamp(17px,5.6vw,22px);letter-spacing:.005em;overflow-wrap:normal;word-break:normal}
+.vs .x{margin:0 0 4px;font-size:13px;font-weight:600;font-style:normal;letter-spacing:.02em;color:rgba(242,239,233,.55)}
+.vs .ini{width:56px;height:56px;border:0}
+.cd{background:rgba(9,11,19,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(242,239,233,.12);font-size:16px}
+.poster .go{color:var(--ink);opacity:.8}
+.poster.sm{min-height:280px}.poster.sm .ttl{font-size:30px}.poster.sm .vs .ln{font-size:clamp(16px,5vw,18px)}
+.th{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--row2)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.row.soon .th{filter:grayscale(1);opacity:.45}
+.credit{margin-top:6px;font-size:12px;color:var(--mute)}.credit a{color:inherit}
+.auth{position:relative;isolation:isolate}
+.auth::before{content:"";position:absolute;inset:0 0 auto 0;height:52vh;z-index:-1;background:url("https://images.unsplash.com/photo-1771909716747-346cb2b09329?w=1200&q=55&auto=format&fit=crop") center 40%/cover no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+@media(min-width:900px){.poster{min-height:380px}.poster .ttl{font-size:56px}.vs .ln{font-size:28px}}
 .row .tr .tg{display:block;color:var(--mute);font-weight:600;font-size:13px}
 .row .tr .tg.of{color:var(--red)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + var(--bot));background:rgba(14,18,32,.78);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border-top:1px solid var(--sep)}
@@ -401,12 +428,33 @@ const rubber=(o,dim,c=.55)=>o*dim*c/(dim+c*Math.abs(o));
 function tracker(){const h=[];return{add(p,t){h.push({p,t});if(h.length>6)h.shift()},vel(){if(h.length<2)return 0;const a=h[0],b=h[h.length-1],dt=(b.t-a.t)/1000;return dt>0?(b.p-a.p)/dt:0},reset(){h.length=0}}}
 
 /* ---------- Connexion ---------- */
-const digits=v=>v.replace(/\D/g,'').replace(/^33/,'').replace(/^0/,'');
-const okPhone=v=>/^[1-9]\d{8}$/.test(digits(v));
-const pretty=v=>('0'+digits(v)).replace(/(\d{2})(?=\d)/g,'$1 ');
-$('#phone').addEventListener('input',e=>{const ok=okPhone(e.target.value);$('#bSend').disabled=!ok;$('#phErr').hidden=ok||digits(e.target.value).length<9;});
+// Pays acceptés : ceux autorisés dans Twilio (SMS et appels). Numéros de portable uniquement (code par SMS).
+const CC={FR:{c:'33',re:/^[67]\d{8}$/,g:[1,2,2,2,2],ex:'6 12 34 56 78',n:9},BE:{c:'32',re:/^4\d{8}$/,g:[3,2,2,2],ex:'470 12 34 56',n:9},
+ CH:{c:'41',re:/^7[5-9]\d{7}$/,g:[2,3,2,2],ex:'79 123 45 67',n:9},LU:{c:'352',re:/^6\d{8}$/,g:[3,3,3],ex:'621 123 456',n:9},MC:{c:'377',re:/^(6\d{8}|4\d{7})$/,g:[1,2,2,2,2],ex:'6 12 34 56 78',n:8}};
+const ccOf=()=>CC[$('#cc').value]?$('#cc').value:'FR';
+// Chiffres nationaux sans indicatif ni 0 initial (accepte aussi « +32… » ou « 0032… » collé dans le champ)
+function nsn(v,k=ccOf()){let d=String(v).replace(/\D/g,'');const c=CC[k].c;
+ if(/^\s*(\+|00)/.test(v)){d=d.replace(/^00/,'');if(d.startsWith(c))d=d.slice(c.length)}
+ return d.replace(/^0/,'')}
+const okPhone=v=>CC[ccOf()].re.test(nsn(v));
+const group=(d,g)=>{const o=[];let i=0;for(const n of g){if(i>=d.length)break;o.push(d.slice(i,i+n));i+=n}if(i<d.length)o.push(d.slice(i));return o.join(' ')};
+// Affichage : 06 12 34 56 78 pour la France, +32 470 12 34 56 ailleurs. Accepte un numéro complet (+33…, 33…).
+function pretty(v,k){const raw=String(v);let d=raw.replace(/\D/g,'');
+ if(!k){k=Object.keys(CC).sort((a,b)=>CC[b].c.length-CC[a].c.length).find(x=>d.startsWith(CC[x].c)&&d.length>CC[x].c.length+6);if(k)d=d.slice(CC[k].c.length);else{k=ccOf();d=nsn(raw,k)}}
+ else d=nsn(raw,k);
+ if(k==='FR')return ('0'+d).replace(/(\d{2})(?=\d)/g,'$1 ');
+ const g=k==='MC'&&d.length===8?[2,2,2,2]:CC[k].g;return '+'+CC[k].c+' '+group(d,g)}
+function phoneUI(){const k=ccOf(),v=$('#phone').value,ok=okPhone(v);$('#bSend').disabled=!ok;
+ $('#phErr').hidden=ok||nsn(v).length<CC[k].n;
+ $('#phone').placeholder=CC[k].ex;$('#ccLbl').textContent='+'+CC[k].c;$('#phEx').textContent=CC[k].ex}
+$('#phone').addEventListener('input',e=>{const m=e.target.value.match(/^\s*(?:\+|00)(\d{2,3})/);
+ if(m){const k=Object.keys(CC).find(x=>m[1].startsWith(CC[x].c)&&(CC[x].c.length===3||m[1].length===2||!Object.values(CC).some(y=>y.c.length===3&&m[1].startsWith(y.c))));if(k&&k!==ccOf())$('#cc').value=k}
+ phoneUI()});
+$('#cc').addEventListener('change',()=>{try{localStorage.setItem('tunnel.cc',ccOf())}catch(_){}phoneUI();$('#phone').focus()});
+try{const k=localStorage.getItem('tunnel.cc');if(CC[k])$('#cc').value=k}catch(_){}
+phoneUI();
 let resendT=0;
-const e164=v=>'+33'+digits(v);
+const e164=v=>'+'+CC[ccOf()].c+nsn(v);
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();if(!okPhone($('#phone').value))return;S.tel=pretty($('#phone').value);S.e164=e164($('#phone').value);
  const b=$('#bSend');b.innerHTML='<span class="spin"></span>';b.disabled=true;
  if(REAL){const{error}=await SB.auth.signInWithOtp({phone:S.e164});if(error){b.textContent='Recevoir le code';b.disabled=false;$('#phErr').textContent='Envoi impossible pour le moment. Réessaie dans une minute.';$('#phErr').hidden=false;return}}
@@ -441,7 +489,24 @@ const ORG_LABEL={ufc:'UFC',pfl:'PFL',oktagon:'Oktagon',ksw:'KSW',rizin:'RIZIN',b
 function orgOf(e){const o=String(e.org||'').toLowerCase();if(ORG_TINT[o])return o;const n=String(e.name||'').toLowerCase();
  for(const k of ['ufc','pfl','oktagon','ksw','rizin','bkfc'])if(n.includes(k))return k;
  return e.sport==='Boxe'?'boxe':e.sport==='Tennis'?'tennis':e.sport==='Ping-pong'?'pingpong':'mma'}
-const tintOf=e=>ORG_TINT[orgOf(e)];
+const tintOf=()=>'#FF4B3E';   // une seule couleur d'accent (plus de teintes par organisation)
+// Photos libres Unsplash (licence Unsplash : usage commercial autorisé, crédit facultatif mais affiché).
+// Aucune personne reconnaissable : villes la nuit, salles, ring. Jamais de photo de combattant sans accord écrit.
+const PHOTOS={
+ dubai:{id:'photo-1608991156162-3c55b3cf05d3',by:'Mohammad Amin',u:'qsnfSvCdec4'},
+ vegas:{id:'photo-1581351721010-8cf859cb14a4',by:'Julian Paefgen',u:'uxU_jyu9e7U'},
+ dallas:{id:'photo-1625950019503-cae6a7825762',by:'Max Fray',u:'V6CQgi7Pgdc'},
+ arena:{id:'photo-1771909716747-346cb2b09329',by:'ARTO SURAJ',u:'_XlTp6nHbm0'},
+ ring:{id:'photo-1636391134068-083dd5e3209b',by:'Steven Cordes',u:'pSWfkJgAKGg'},
+ gloves:{id:'photo-1788445701100-f78832ced90a',by:'Allan Ferreira',u:'I2B81Pyvpww'}};
+const CITY_PHOTO=[[/duba/i,'dubai'],[/vegas/i,'vegas'],[/dallas/i,'dallas']];
+function photoKey(e){const c=String(e.city||'')+' '+String(e.place||'');for(const[r,k]of CITY_PHOTO)if(r.test(c))return k;
+ return e.sport==='Boxe'?'gloves':e.sport==='MMA'?(orgOf(e)==='ufc'||orgOf(e)==='pfl'?'arena':'ring'):'arena'}
+const imgUrl=(k,w)=>`https://images.unsplash.com/${PHOTOS[k].id}?w=${w}&q=60&auto=format&fit=crop`;
+function photoTag(e,big){const k=photoKey(e);return big
+ ?`<img class="pimg" src="${imgUrl(k,800)}" srcset="${imgUrl(k,600)} 600w, ${imgUrl(k,1000)} 1000w, ${imgUrl(k,1600)} 1600w" sizes="(min-width:900px) 760px, 100vw" alt="" decoding="async" fetchpriority="high">`
+ :`<span class="th" aria-hidden="true"><img src="${imgUrl(k,120)}" srcset="${imgUrl(k,120)} 1x, ${imgUrl(k,240)} 2x" alt="" loading="lazy" decoding="async"></span>`}
+const CREDITS=()=>`Photos&nbsp;: ${Object.values(PHOTOS).map(p=>`<a href="https://unsplash.com/photos/${p.u}" target="_blank" rel="noopener">${esc(p.by)}</a>`).join(', ')} sur Unsplash.`;
 const mainOf=e=>e.items[0]||null;
 const DTM=new Intl.DateTimeFormat('fr-FR',{month:'short',timeZone:'UTC'});
 function dateTile(e){const d=new Date(e.date+'T12:00:00Z');return `<span class="dt" style="--tint:${tintOf(e)}" aria-hidden="true"><b>${isNaN(d)?'?':d.getUTCDate()}</b><small>${isNaN(d)?'':DTM.format(d).replace('.','')}</small></span>`}
@@ -449,10 +514,10 @@ const initials=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(
 function splitName(n){const w=String(n||'').trim().split(/\s+/);return w.length<2?['',w[0]||'']:[w.slice(0,-1).join(' '),w[w.length-1]]}
 // Photo (ia/ib) affichée seulement si fournie par la base : à remplir uniquement avec une autorisation écrite.
 function fighter(name,cc,img){const[fn,ln]=splitName(name);
- return `<div class="fx"><span class="ini">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:esc(initials(name))}</span><span><span class="fn">${flag(cc)}${esc(fn)}</span><span class="ln">${esc(ln)}</span></span></div>`}
+ return `<div class="fx">${img?`<span class="ini"><img src="${esc(img)}" alt="" loading="lazy"></span>`:''}<span class="fn">${flag(cc)}${esc(fn)}</span><span class="ln">${esc(ln)}</span></div>`}
 // Drapeau collé au premier mot du nom (pas de drapeau orphelin en fin de ligne)
 function glue(cc,name){const fl=flag(cc);if(!fl)return esc(name);const w=String(name).split(' ');return `<span style="white-space:nowrap">${fl}${esc(w[0])}</span>${w.length>1?' '+esc(w.slice(1).join(' ')):''}`}
-function faceOff(f){if(!f)return'';return `<div class="vs">${fighter(f.a,f.ca,f.ia)}<span class="x" aria-label="contre">VS</span>${fighter(f.b,f.cb,f.ib)}</div>`}
+function faceOff(f){if(!f)return'';return `<div class="vs">${fighter(f.a,f.ca,f.ia)}<span class="x" aria-label="contre">contre</span>${fighter(f.b,f.cb,f.ib)}</div>`}
 function cdTarget(e){const m=mainOf(e);return m&&m.t?Date.parse(m.t):null}
 function cdHTML(e){const t=cdTarget(e);if(!t)return'';const now=Date.now(),first=Math.min(...e.items.filter(f=>f.t).map(f=>Date.parse(f.t)));
  if(now>=first-15*6e4&&now<t+45*6e4)return `<span class="cd live" data-cd="${e.id}">En cours <small>· combat principal ≈ ${hm(new Date(t))}</small></span>`;
@@ -462,11 +527,11 @@ function cdHTML(e){const t=cdTarget(e);if(!t)return'';const now=Date.now(),first
 function heroEv(list){const now=Date.now(),up=list.filter(e=>!e.soon&&e.items.length&&(cdTarget(e)||0)>now-45*6e4);
  return up.find(e=>e.launch)||up[0]||null}
 function poster(e,{button=false,small=false}={}){const m=mainOf(e),tag=button?'button':'div',o=orgOf(e);
- const kick=e.launch?'Offre de lancement · gratuit':button?'Prochaine soirée':ORG_LABEL[o]+(o===e.sport.toLowerCase()||o==='boxe'?'':' · '+e.sport);
+ const kick=e.launch?'Offre de lancement · gratuit':button?'Prochaine soirée · '+ORG_LABEL[o]:ORG_LABEL[o]+(e.city?' · '+e.city:'');
  const sub=button?`${esc(e.day)} · ${esc(e.city)}${m&&m.t?` · combat principal ≈ ${hm(new Date(m.t))}`:''}`:`${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}`;
- return `<${tag} class="poster${small?' sm':''}${button?' hero':''}" style="--tint:${tintOf(e)}" ${button?`data-ev="${e.id}" aria-label="${esc(e.name)}, ${esc(e.day)}"`:''}>
+ return `<${tag} class="poster${small?' sm':''}${button?' hero':''}${e.launch?' off':''}" style="--tint:${tintOf(e)}" ${button?`data-ev="${e.id}" aria-label="${esc(e.name)}, ${esc(e.day)}"`:''}>${photoTag(e,true)}<span class="in2" style="display:block">
   <span class="kick"><i></i>${esc(kick)}</span>${button?`<span class="ttl">${esc(e.name)}</span>`:`<h1 class="ttl">${esc(e.name)}</h1>`}<span class="sub" style="display:block">${sub}</span>
-  ${faceOff(m)}<span class="foot2">${cdHTML(e)}${button?`<span class="go">Voir la carte ›</span>`:''}</span></${tag}>`}
+  ${faceOff(m)}<span class="foot2">${cdHTML(e)}${button?`<span class="go">Voir la carte ›</span>`:''}</span></span></${tag}>`}
 function frise(e){const its=e.items.filter(f=>f.t);if(its.length<2)return'';
  const T=its.map(f=>Date.parse(f.t)),al=its.filter(f=>S.on.has(f.k)).map(f=>({f,t:callAt(f).getTime()}));
  const t0=Math.min(...T,...al.map(a=>a.t))-20*6e4,t1=Math.max(...T)+35*6e4,span=t1-t0,X=t=>((t-t0)/span*100).toFixed(2)+'%';
@@ -501,7 +566,7 @@ function renderList(){
  const H=heroEv(list);if(H&&H.launch)$('#launchBanner').hidden=true;
  $('#evList').innerHTML=(H?poster(H,{button:true,small:true}):'')+Object.entries(g).map(([m,l])=>`<p class="hd">${cap(MON.format(new Date(m+'-01T00:00:00Z')))}</p><div class="grp">${l.map(e=>{const n=evCount(e);
    const tag=n?`<b>${n} réveil${n>1?'s':''}</b>`:e.launch?'<span class="tg of">Offert</span>':e.soon?'<span class="tg">Bientôt</span>':S.watch.has(e.id)?'<b>suivi</b>':'';
-   return `<button class="row${e.soon?' soon':''}" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}>${dateTile(e)}<span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${tag}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">${REAL?'Heures de Paris estimées, mises à jour en direct pendant la soirée.':'Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.'} Boxe (hors BKFC), tennis et ping-pong&nbsp;: bientôt.</p>`;
+   return `<button class="row${e.soon?' soon':''}" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}>${photoTag(e,false)}<span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${tag}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">${REAL?'Heures de Paris estimées, mises à jour en direct pendant la soirée.':'Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.'} Boxe (hors BKFC), tennis et ping-pong&nbsp;: bientôt.</p><p class="foot credit">${CREDITS()}</p>`;
 }
 function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant${S.mins===5?' <span class="t2" style="margin:0">· serré</span>':''}</span>${CHEV}</button></div>`}
 function renderDet(){
