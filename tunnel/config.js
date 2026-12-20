@@ -1,10 +1,10 @@
 // Configuration publique de Tunnel. Vide = mode démo (aucune donnée réelle).
-// Quand le moteur Supabase est en ligne, remplis ces valeurs (elles sont publiques par nature :
-// ne mets JAMAIS ici la clé « service_role », les clés Twilio ou UFCalendar).
+// Ces valeurs sont publiques par nature : ne mets JAMAIS ici la clé « service_role » / « sb_secret_ »,
+// les clés Twilio ou UFCalendar.
 window.TUNNEL_CONFIG = {
-  supabaseUrl: '',      // ex. https://abcd1234.supabase.co
-  supabaseKey: '',      // clé « publishable » (ou « anon ») du projet Supabase
-  vapidPublic: '',      // clé publique VAPID pour les notifications
-  functionsUrl: '',     // ex. https://abcd1234.supabase.co/functions/v1 (page ops)
-  callerId: '',         // numéro qui appelle (le même que TWILIO_FROM), ex. '+1 415 555 0100' : affiché pour l'enregistrer en contact
+  supabaseUrl: 'https://cslxyxscldkuxmqjbogv.supabase.co',
+  supabaseKey: 'sb_publishable_pETdX4Og7VlI7MSzucjhZg_dT_A1pA7',   // clé « publishable » (protégée par les règles RLS)
+  vapidPublic: 'BKq2g7GFr_5SmaIDXgwlqBoMzu7M3zX16r5sjjYyaCi-lm2gO66o1e4sMxJvVpbqq7Ylx_2i5VaXE89QFtq2zh8',
+  functionsUrl: 'https://cslxyxscldkuxmqjbogv.supabase.co/functions/v1',
+  callerId: '+1 435 538 1191',   // numéro provisoire (TWILIO_FROM) ; à remplacer par le +33 1 62 04 52 36 une fois acheté
 };
