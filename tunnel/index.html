@@ -7,8 +7,8 @@
 <meta name="description" content="Tunnel t'appelle ou t'envoie une notification quelques minutes avant ton combat, même en pleine nuit. MMA pour le lancement ; boxe, tennis et ping-pong bientôt.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://axelgotelaere-jpg.github.io/tunnel/">
-<meta property="og:title" content="Tunnel · Paul vs Doumbé offert le 24 décembre">
-<meta property="og:description" content="On t'appelle avant le combat principal. Gratuit pour le lancement.">
+<meta property="og:title" content="Tunnel · Paul vs Doumbé, le 24 décembre">
+<meta property="og:description" content="On t'appelle avant le combat principal. Gratuit, sans carte bancaire.">
 <meta property="og:image" content="https://axelgotelaere-jpg.github.io/tunnel/og-lancement.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -52,6 +52,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .tel .ccw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .tel .ccw:has(select:focus-visible){outline:2px solid var(--red);outline-offset:-2px}
 .tel input{flex:1;height:56px;padding:0 16px 0 6px;border:0;background:none;font-size:20px;outline:none}
+.em{display:block;width:100%;margin-top:28px;height:58px;padding:0 16px;border-radius:14px;border:1px solid transparent;background:var(--row);font-size:19px;outline:none;transition:border-color .15s}
+.em:focus{border-color:var(--red)}
 .code{display:block;width:100%;margin-top:28px;height:64px;padding:0 0 0 .6em;border-radius:14px;border:1px solid transparent;background:var(--row);font-size:30px;letter-spacing:.6em;text-align:center;outline:none}
 .code:focus{border-color:var(--red)}
 .auth .err{margin-top:10px;font-size:15px;color:var(--red)}
@@ -67,20 +69,32 @@ button{cursor:pointer;background:none;border:0;padding:0}
 <main class="auth" id="vLogin">
   <form class="in" id="fLogin" novalidate>
     <svg class="mark" viewBox="36 28 184 200" aria-hidden="true"><path fill="#F2EFE9" d="M36,228 V120 A92,92 0 0 1 220,120 V228 H194 V120 A66,66 0 0 0 62,120 V228 Z"/><path fill="#FF4B3E" d="M94.32,139.36 L123.30,147.12 L119.68,160.64 L90.70,152.88 Z M132.70,147.12 L161.68,139.36 L165.30,152.88 L136.32,160.64 Z"/></svg>
+    <h1 class="big">Ton e-mail</h1>
+    <p class="lead">On t'envoie un code pour te connecter. Pas de mot de passe.</p>
+    <input class="em" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr" aria-label="Adresse e-mail">
+    <p class="err" id="emErr" hidden>Cette adresse e-mail n'est pas valide.</p>
+    <button class="btn" id="bSend" disabled>Recevoir le code</button>
+    <p class="note"><b class="lnch">Gratuit, sans carte bancaire.</b> Ton numéro ne t'est demandé qu'au moment de régler ton premier réveil.</p>
+    <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
+  </form>
+</main>
+
+<main class="auth" id="vPhone" hidden>
+  <form class="in" id="fPhone" novalidate>
     <h1 class="big">Ton numéro</h1>
-    <p class="lead">On t'envoie un code par SMS. C'est aussi ce numéro qu'on appelle quand ton combat ou ton match arrive.</p>
+    <p class="lead">C'est ce numéro qu'on appelle quand ton combat ou ton match arrive. On le vérifie une seule fois, par SMS.</p>
     <div class="tel"><span class="ccw"><span id="ccLbl" aria-hidden="true">+33</span><select id="cc" aria-label="Pays du numéro"><option value="FR">France (+33)</option><option value="BE">Belgique (+32)</option><option value="CH">Suisse (+41)</option><option value="LU">Luxembourg (+352)</option><option value="MC">Monaco (+377)</option></select></span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="6 12 34 56 78" aria-label="Numéro de portable"></div>
     <p class="err" id="phErr" hidden>Ce numéro de portable n'est pas valide. Exemple&nbsp;: <span id="phEx">6 12 34 56 78</span>.</p>
-    <button class="btn" id="bSend" disabled>Recevoir le code</button>
-    <p class="note">Pas de mot de passe. <b class="lnch">Tout est gratuit, sans carte bancaire, jusqu'à l'ouverture des paiements en janvier, à commencer par Paul vs Doumbé le 24&nbsp;décembre.</b> Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois sauf résiliation, ou 0,99&nbsp;€ la carte du jour sans abonnement.</p>
-    <p class="legal"><a href="#cgv">Conditions</a><a href="#confidentialite">Confidentialité</a><a href="#mentions">Mentions légales</a></p>
+    <p class="err" id="phSendErr" hidden></p>
+    <button class="btn" id="bSendPh" disabled>Recevoir le code</button>
+    <button type="button" class="link" id="bPhBack">Plus tard</button>
   </form>
 </main>
 
 <main class="auth" id="vCode" hidden>
   <form class="in" id="fCode" novalidate>
     <h1 class="big">Le code</h1>
-    <p class="lead" id="sentTo">Envoyé au 06 12 34 56 78.</p>
+    <p class="lead" id="sentTo">Envoyé.</p>
     <input class="code num" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code à 6 chiffres" placeholder="······">
     <p class="demo">Démo&nbsp;: n'importe quel code à 6 chiffres passe.</p>
     <button class="btn" id="bVerify" disabled>Valider</button>
@@ -215,7 +229,7 @@ button.poster:active{transform:scale(.985)}
       <div class="chips" id="chips"></div>
       <button id="launchBanner" class="banner lb" hidden><i></i><span id="lbTx"></span><svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div id="notifBanner" class="banner" hidden><i></i><span>Les notifications ne sont pas encore activées sur ce téléphone.</span><button class="mini" id="bPush">Activer</button></div>
-      <div id="freeBanner" class="banner"><i></i><span id="fbTx">Tout est gratuit jusqu'à l'ouverture des paiements en janvier. Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment.</span></div>
+      <div id="freeBanner" class="banner"><i></i><span id="fbTx">Gratuit, sans carte bancaire&nbsp;: active autant de réveils que tu veux.</span></div>
       <div id="evList"></div>
     </div>
 <style>
@@ -446,7 +460,7 @@ function pretty(v,k){const raw=String(v);let d=raw.replace(/\D/g,'');
  else d=nsn(raw,k);
  if(k==='FR')return ('0'+d).replace(/(\d{2})(?=\d)/g,'$1 ');
  const g=k==='MC'&&d.length===8?[2,2,2,2]:CC[k].g;return '+'+CC[k].c+' '+group(d,g)}
-function phoneUI(){const k=ccOf(),v=$('#phone').value,ok=okPhone(v);$('#bSend').disabled=!ok;
+function phoneUI(){const k=ccOf(),v=$('#phone').value,ok=okPhone(v);$('#bSendPh').disabled=!ok;$('#phSendErr').hidden=true;
  $('#phErr').hidden=ok||nsn(v).length<CC[k].n;
  $('#phone').placeholder=CC[k].ex;$('#ccLbl').textContent='+'+CC[k].c;$('#phEx').textContent=CC[k].ex}
 $('#phone').addEventListener('input',e=>{const m=e.target.value.match(/^\s*(?:\+|00)(\d{2,3})/);
@@ -457,22 +471,45 @@ try{const k=localStorage.getItem('tunnel.cc');if(CC[k])$('#cc').value=k}catch(_)
 phoneUI();
 let resendT=0;
 const e164=v=>'+'+CC[ccOf()].c+nsn(v);
-$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();if(!okPhone($('#phone').value))return;S.tel=pretty($('#phone').value);S.e164=e164($('#phone').value);
- const b=$('#bSend');b.innerHTML='<span class="spin"></span>';b.disabled=true;
- if(REAL){const{error}=await SB.auth.signInWithOtp({phone:S.e164});if(error){b.textContent='Recevoir le code';b.disabled=false;$('#phErr').textContent='Envoi impossible pour le moment. Réessaie dans une minute.';$('#phErr').hidden=false;return}}
- setTimeout(()=>{b.textContent='Recevoir le code';b.disabled=false;$('#vLogin').hidden=true;$('#vCode').hidden=false;$('#sentTo').textContent=`Envoyé au ${S.tel}.`;$('#otp').value='';$('#bVerify').disabled=true;$('#otp').focus();startResend();},600);});
-function startResend(){let n=30;const b=$('#bResend');b.disabled=true;clearInterval(resendT);resendT=setInterval(()=>{n--;b.textContent=n>0?`Renvoyer le code dans ${n} s`:'Renvoyer le code';if(n<=0){b.disabled=false;clearInterval(resendT)}},1000)}
-$('#bResend').addEventListener('click',async()=>{if(REAL){const{error}=await SB.auth.signInWithOtp({phone:S.e164});if(error){toast('Envoi impossible, réessaie');return}}toast('Nouveau code envoyé');startResend()});
-$('#bEdit').addEventListener('click',()=>{$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').focus()});
+const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
+$('#email').addEventListener('input',()=>{$('#bSend').disabled=!okEmail($('#email').value);$('#emErr').hidden=true});
+function goCode(sent,edit){$$('.auth').forEach(x=>x.hidden=true);$('#vApp').hidden=true;$('#vCode').hidden=false;$('#sentTo').textContent=sent;$('#bEdit').textContent=edit;$('#otp').value='';$('#bVerify').disabled=true;$('#otp').focus();startResend()}
+const sendEmail=()=>SB.auth.signInWithOtp({email:S.email,options:{shouldCreateUser:true}});
+async function sendPhone(again){if(again){const r=await SB.auth.resend({type:'phone_change',phone:S.e164Pending});if(!r.error)return r}return SB.auth.updateUser({phone:S.e164Pending})}
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const v=$('#email').value.trim().toLowerCase();
+ if(!okEmail(v)){$('#emErr').textContent='Cette adresse e-mail n\'est pas valide.';$('#emErr').hidden=false;return}
+ S.email=v;S.step='email';const b=$('#bSend');b.innerHTML='<span class="spin"></span>';b.disabled=true;
+ if(REAL){const{error}=await sendEmail();if(error){b.textContent='Recevoir le code';b.disabled=false;$('#emErr').textContent=error.status===429?'Trop de demandes. Réessaie dans une minute.':'Envoi impossible pour le moment. Réessaie dans une minute.';$('#emErr').hidden=false;return}}
+ setTimeout(()=>{b.textContent='Recevoir le code';b.disabled=false;goCode(`Envoyé à ${v}. Regarde aussi dans les spams.`,'Changer d\'adresse')},REAL?0:600)});
+// Numéro : demandé au premier réveil, vérifié par SMS (changement de numéro Supabase)
+function openPhone(k){S.pendingAlarm=k||null;$$('.auth').forEach(x=>x.hidden=true);$('#vApp').hidden=true;$('#vPhone').hidden=false;$('#phSendErr').hidden=true;phoneUI();setTimeout(()=>$('#phone').focus(),60)}
+function backToApp(){$$('.auth').forEach(x=>x.hidden=true);$('#vApp').hidden=false;renderAll()}
+$('#bPhBack').addEventListener('click',()=>{S.pendingAlarm=null;clearInterval(resendT);backToApp()});
+$('#fPhone').addEventListener('submit',async e=>{e.preventDefault();if(!okPhone($('#phone').value))return;
+ S.step='phone';S.telPending=pretty($('#phone').value);S.e164Pending=e164($('#phone').value);
+ const b=$('#bSendPh');b.innerHTML='<span class="spin"></span>';b.disabled=true;
+ if(REAL){const{error}=await sendPhone(false);if(error){b.textContent='Recevoir le code';b.disabled=false;
+  $('#phSendErr').textContent=/already|registered|exists|taken/i.test(error.message||'')?'Ce numéro est déjà utilisé par un autre compte.':error.status===429?'Trop de demandes. Réessaie dans une minute.':'Envoi impossible pour le moment. Réessaie dans une minute.';$('#phSendErr').hidden=false;return}}
+ setTimeout(()=>{b.textContent='Recevoir le code';b.disabled=false;goCode(`Envoyé au ${S.telPending}.`,'Changer de numéro')},REAL?0:600)});
+function startResend(){let n=60;const b=$('#bResend');b.disabled=true;clearInterval(resendT);resendT=setInterval(()=>{n--;b.textContent=n>0?`Renvoyer le code dans ${n} s`:'Renvoyer le code';if(n<=0){b.disabled=false;clearInterval(resendT)}},1000)}
+$('#bResend').addEventListener('click',async()=>{if(REAL){const{error}=S.step==='phone'?await sendPhone(true):await sendEmail();if(error){toast('Envoi impossible, réessaie dans une minute');return}}toast('Nouveau code envoyé');startResend()});
+$('#bEdit').addEventListener('click',()=>{clearInterval(resendT);$('#vCode').hidden=true;if(S.step==='phone'){$('#vPhone').hidden=false;$('#phone').focus()}else{$('#vLogin').hidden=false;$('#email').focus()}});
 $('#otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('#bVerify').disabled=e.target.value.length<6;if(e.target.value.length===6)$('#fCode').requestSubmit()});
-function showApp(){$('#vLogin').hidden=true;$('#vCode').hidden=true;$('#vApp').hidden=false;S.ev=S.ev||(EV[0]&&EV[0].id);renderAll();if(desk())renderDet()}
-$('#fCode').addEventListener('submit',async e=>{e.preventDefault();if($('#otp').value.length<6)return;
- if(REAL){const b=$('#bVerify');b.disabled=true;const{error}=await SB.auth.verifyOtp({phone:S.e164,token:$('#otp').value,type:'sms'});
-  if(error){b.disabled=false;$('#otp').value='';toast('Code incorrect ou expiré');return}
-  clearInterval(resendT);await loadReal();showApp();startRefresh();
-  try{if(callerId()&&!localStorage.getItem('tunnel.hello')){localStorage.setItem('tunnel.hello','1');setTimeout(()=>openSheet('hello'),400)}}catch(_){}
-  return}
- clearInterval(resendT);showApp();});
+function showApp(){$$('.auth').forEach(x=>x.hidden=true);$('#vApp').hidden=false;S.ev=S.ev||(EV[0]&&EV[0].id);renderAll();if(desk())renderDet()}
+function setUser(u){if(!u)return;S.email=u.email||S.email||'';
+ if(u.phone&&u.phone_confirmed_at){S.e164='+'+String(u.phone).replace(/^\+/,'');S.tel=pretty(S.e164)}}
+async function afterPhone(){S.e164=S.e164Pending;S.tel=S.telPending;backToApp();const k=S.pendingAlarm;S.pendingAlarm=null;
+ if(REAL)await loadReal();
+ if(k){const btn=document.querySelector(`.sw[data-k="${CSS.escape(k)}"]`);S.justVerified=true;await toggle(k,btn);S.justVerified=false}else toast('Numéro vérifié');
+ try{if(callerId()&&!localStorage.getItem('tunnel.hello')){localStorage.setItem('tunnel.hello','1');setTimeout(()=>openSheet('hello'),900)}}catch(_){}}
+$('#fCode').addEventListener('submit',async e=>{e.preventDefault();const tok=$('#otp').value;if(tok.length<6)return;
+ if(REAL){const b=$('#bVerify');b.disabled=true;
+  const{error}=S.step==='phone'?await SB.auth.verifyOtp({phone:S.e164Pending,token:tok,type:'phone_change'}):await SB.auth.verifyOtp({email:S.email,token:tok,type:'email'});
+  if(error){b.disabled=false;$('#otp').value='';toast('Code incorrect ou expiré');return}}
+ clearInterval(resendT);
+ if(S.step==='phone'){await afterPhone();return}
+ if(REAL){const{data}=await SB.auth.getUser();setUser(data&&data.user);await loadReal();startRefresh()}
+ showApp()});
 
 /* ---------- App ---------- */
 function renderNav(){const h=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('');$('#tabbar').innerHTML=h;$('.snav').innerHTML=h}
@@ -529,9 +566,9 @@ function cdHTML(e){const t=cdTarget(e);if(!t)return'';const now=Date.now(),first
 function heroEv(list){const now=Date.now(),up=list.filter(e=>!e.soon&&e.items.length&&(cdTarget(e)||0)>now-45*6e4);
  return up.find(e=>e.launch)||up[0]||null}
 function poster(e,{button=false,small=false}={}){const m=mainOf(e),tag=button?'button':'div',o=orgOf(e);
- const kick=e.launch?'Offre de lancement · gratuit':button?'Prochaine soirée · '+ORG_LABEL[o]:ORG_LABEL[o]+(e.city?' · '+e.city:'');
+ const kick=e.launch&&!FREE_ALL?'Offre de lancement · gratuit':button?'Prochaine soirée · '+ORG_LABEL[o]:ORG_LABEL[o]+(e.city?' · '+e.city:'');
  const sub=button?`${esc(e.day)} · ${esc(e.city)}${m&&m.t?` · combat principal ≈ ${hm(new Date(m.t))}`:''}`:`${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}`;
- return `<${tag} class="poster${small?' sm':''}${button?' hero':''}${e.launch?' off':''}" style="--tint:${tintOf(e)}" ${button?`data-ev="${e.id}" aria-label="${esc(e.name)}, ${esc(e.day)}"`:''}>${photoTag(e,true)}<span class="in2" style="display:block">
+ return `<${tag} class="poster${small?' sm':''}${button?' hero':''}${e.launch&&!FREE_ALL?' off':''}" style="--tint:${tintOf(e)}" ${button?`data-ev="${e.id}" aria-label="${esc(e.name)}, ${esc(e.day)}"`:''}>${photoTag(e,true)}<span class="in2" style="display:block">
   <span class="kick"><i></i>${esc(kick)}</span>${button?`<span class="ttl">${esc(e.name)}</span>`:`<h1 class="ttl">${esc(e.name)}</h1>`}<span class="sub" style="display:block">${sub}</span>
   ${faceOff(m)}<span class="foot2">${cdHTML(e)}${button?`<span class="go">Voir la carte ›</span>`:''}</span></span></${tag}>`}
 function frise(e){const its=e.items.filter(f=>f.t);if(its.length<2)return'';
@@ -556,9 +593,9 @@ function subLine(e){const n=e.items.length;if(e.soon)return `${e.sport} · bient
 const launchEv=()=>EV.find(e=>e.launch);
 function renderBanners(){
  const L=launchEv();$('#launchBanner').hidden=!L;
- if(L)$('#lbTx').innerHTML=`<b>Offre de lancement</b> · ${esc(L.name)}, ${esc(L.day)}&nbsp;: gratuit pour tout le monde.`;
+ if(L)$('#lbTx').innerHTML=FREE_ALL?`<b>${esc(L.name)}</b> · ${esc(L.day)}&nbsp;: choisis tes combats, on te réveille.`:`<b>Offre de lancement</b> · ${esc(L.name)}, ${esc(L.day)}&nbsp;: gratuit pour tout le monde.`;
  $('#freeBanner').hidden=FREE_ALL?false:!!(S.free||S.plan);
- $('#fbTx').innerHTML=FREE_ALL?'Tout est gratuit jusqu\'à l\'ouverture des paiements en janvier. Ensuite&nbsp;: une semaine d\'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment.':'Une semaine d\'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment.';
+ $('#fbTx').innerHTML=FREE_ALL?'Gratuit, sans carte bancaire&nbsp;: active autant de réveils que tu veux.':'Une semaine d\'essai gratuit, puis 2,99&nbsp;€ par mois, résiliable à tout moment.';
  $('#notifBanner').hidden=!(REAL&&S.mode==='notif'&&!S.hasPush&&!iosNoHome());
 }
 function renderList(){
@@ -568,7 +605,7 @@ function renderList(){
  const g={};list.forEach(e=>(g[e.date.slice(0,7)]=g[e.date.slice(0,7)]||[]).push(e));
  const H=heroEv(list);if(H&&H.launch)$('#launchBanner').hidden=true;
  $('#evList').innerHTML=(H?poster(H,{button:true,small:true}):'')+Object.entries(g).map(([m,l])=>`<p class="hd">${cap(MON.format(new Date(m+'-01T00:00:00Z')))}</p><div class="grp">${l.map(e=>{const n=evCount(e);
-   const tag=n?`<b>${n} réveil${n>1?'s':''}</b>`:e.launch?'<span class="tg of">Offert</span>':e.soon?'<span class="tg">Bientôt</span>':S.watch.has(e.id)?'<b>suivi</b>':'';
+   const tag=n?`<b>${n} réveil${n>1?'s':''}</b>`:e.launch&&!FREE_ALL?'<span class="tg of">Offert</span>':e.soon?'<span class="tg">Bientôt</span>':S.watch.has(e.id)?'<b>suivi</b>':'';
    return `<button class="row${e.soon?' soon':''}" data-ev="${e.id}" ${desk()&&S.ev===e.id?'style="background:var(--row2)"':''}>${photoTag(e,false)}<span class="tx"><span class="t1">${esc(e.name)}</span><span class="t2">${esc(subLine(e))}</span></span><span class="tr">${esc(e.day)}${tag}</span>${CHEV}</button>`}).join('')}</div>`).join('')+`<p class="foot">${REAL?'Heures de Paris estimées, mises à jour en direct pendant la soirée.':'Affiches publiées à ce jour. Heures de Paris estimées pour la démo&nbsp;: au lancement, elles suivront le direct.'} Boxe (hors BKFC), tennis et ping-pong&nbsp;: bientôt.</p><p class="foot credit">${CREDITS()}</p>`;
 }
 function wakeRow(){return `<div class="grp" style="margin-top:20px"><button class="row" data-sheet="wake"><span class="tx mins">${S.mode==='call'?'On t’appelle':'Notification'} <b class="num">${S.mins} min</b> avant${S.mins===5?' <span class="t2" style="margin:0">· serré</span>':''}</span>${CHEV}</button></div>`}
@@ -576,7 +613,7 @@ function renderDet(){
  const e=evById(S.ev);if(!e)return;const[u1,uN]=unit(e);
  $('#nbT').textContent=e.sub?`${e.name} · ${e.sub}`:e.name;
  let h=e.items.length?poster(e):`<h1 class="big">${esc(e.name)}</h1><p class="meta">${e.sub?esc(e.sub)+'<br>':''}${esc(e.place)}<br>${esc(e.when)}<br>${esc(e.info)}</p>`;
- if(e.launch)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Sans carte bancaire. Ensuite&nbsp;: une semaine d'essai gratuit, puis 2,99&nbsp;€ par mois sauf résiliation, ou 0,99&nbsp;€ la soirée.</span></div>`;
+ if(e.launch&&!FREE_ALL)h+=`<div class="banner lb" style="margin-top:20px;cursor:default"><i></i><span><b>Offert à tout le monde</b> pour le lancement de Tunnel. Sans carte bancaire.</span></div>`;
  if(e.soon){
   h+=`<p class="hd">Programme</p><div class="grp"><p class="tba"><b>Bientôt sur Tunnel</b>Au lancement, Tunnel suit le MMA en direct. ${e.sport==='Boxe'?'Pour cette boxe':e.sport==='Tennis'?'Pour le tennis':'Pour le ping-pong'}, on n'a pas encore de source fiable pour savoir quand ton ${u1} commence&nbsp;: on préfère ne pas te réveiller au hasard.</p><div class="row"><span class="tx"><span class="t1">Me prévenir à l'ouverture</span><span class="t2">Une notification quand on peut te réveiller pour ce sport</span></span><button class="sw" role="switch" aria-checked="${S.watch.has(e.id)}" data-watch="${e.id}" aria-label="Me prévenir quand ce sport arrive"></button></div></div>`;
   $('#detBody').innerHTML=h;$('#nb').classList.remove('sc');return}
@@ -608,16 +645,17 @@ function callerBlock(){const n=callerId();return n?`<div class="tuto"><b>On t'ap
 function iosBlock(){return `<div class="tuto"><b>Sur iPhone, les notifs passent par l'écran d'accueil</b><ol><li>Dans Safari, touche <strong>Partager</strong> ${SHARE_IC}</li><li>Choisis <strong>Sur l'écran d'accueil</strong>, puis <strong>Ajouter</strong></li><li>Rouvre Tunnel depuis sa nouvelle icône et active les notifications</li></ol><p>En attendant, on t'appelle&nbsp;: tu ne rates rien.</p></div>`}
 function renderCpt(){
  $('#cptBody').innerHTML=`<p class="hd">Toi</p><div class="grp">
-  <div class="row"><span class="tx"><span class="t1">Numéro</span></span><span class="tr num">${esc(S.tel||'—')}</span></div>
-  <div class="row"><span class="tx"><span class="t1">Formule</span></span><span class="tr">${esc(planLabel())}</span></div></div>
+  ${S.email?`<div class="row"><span class="tx"><span class="t1">E-mail</span></span><span class="tr">${esc(S.email)}</span></div>`:''}
+  ${S.tel?`<div class="row"><span class="tx"><span class="t1">Numéro</span></span><span class="tr num">${esc(S.tel)}</span></div>`:`<button class="row" id="bAddPh"><span class="tx"><span class="t1">Numéro</span><span class="t2">Demandé à ton premier réveil</span></span><span class="tr">Ajouter</span>${CHEV}</button>`}
+  <div class="row"><span class="tx"><span class="t1">Formule</span></span><span class="tr">${FREE_ALL?'Gratuit':esc(planLabel())}</span></div></div>
   <p class="hd">Réveil</p><div class="grp">
   <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Type de réveil</span></span><span class="tr">${MODES[S.mode].n}</span>${CHEV}</button>
   <button class="row" data-sheet="wake"><span class="tx"><span class="t1">Combien de minutes avant</span></span><span class="tr num">${S.mins} min</span>${CHEV}</button>
   ${callerId()?`<button class="row" data-contact><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Touche pour l'ajouter à tes contacts, puis mets-le en favori</span></span><span class="tr num">${esc(prettyIntl(callerId()))}</span></button>`:`<button class="row" id="cpNum"><span class="tx"><span class="t1">Numéro de Tunnel</span><span class="t2">Communiqué avant le lancement. À mettre en favori.</span></span><span class="tr">Bientôt</span></button>`}</div>
-  <p class="foot">Réveil parti trop tard à cause de nous&nbsp;: la carte du jour est remboursée automatiquement, et l'abonné au mois gagne un mois offert.</p>
+  ${FREE_ALL?'':`<p class="foot">Réveil parti trop tard à cause de nous&nbsp;: la carte du jour est remboursée automatiquement, et l'abonné au mois gagne un mois offert.</p>
   <p class="hd">Abonnement</p><div class="grp">
   <button class="row" data-sheet="pay"><span class="tx"><span class="t1">${S.plan?'Changer de formule':'Voir les formules'}</span></span>${CHEV}</button>
-  <a class="row" href="#resilier"><span class="tx"><span class="t1">Résilier mon abonnement</span></span>${CHEV}</a></div>
+  <a class="row" href="#resilier"><span class="tx"><span class="t1">Résilier mon abonnement</span></span>${CHEV}</a></div>`}
   <div class="grp" style="margin-top:24px"><a class="row" href="#cgv"><span class="tx"><span class="t1">Conditions et confidentialité</span></span>${CHEV}</a>
   <button class="row" id="bOut"><span class="tx"><span class="t1" style="color:var(--red)">Se déconnecter</span></span></button></div>`;
 }
@@ -688,6 +726,7 @@ const evStart=e=>{const t=e.items.filter(f=>f.t).map(f=>Date.parse(f.t));return 
 function giveBack(ev){if(!ev||S.free!==ev.id||ev.items.some(f=>S.on.has(f.k))||evStart(ev)<=Date.now())return;
  const o=EV.find(e=>e.launch&&e.id!==ev.id&&evStart(e)>Date.now()&&e.items.some(f=>S.on.has(f.k)));S.free=o?o.id:null}
 function toggle(k,btn){
+ if(!S.on.has(k)&&!S.e164){btn&&btn.setAttribute('aria-checked','false');openPhone(k);return}
  if(REAL)return toggleReal(k,btn);
  if(S.on.has(k)){S.on.delete(k);btn&&btn.setAttribute('aria-checked','false');giveBack(itemOf(k).ev);setTimeout(renderAll,180);toast('Réveil retiré');return}
  const {ev,f}=itemOf(k);
@@ -711,12 +750,13 @@ document.addEventListener('click',e=>{
  if(t.closest('#bPush')){enablePush().then(ok=>{if(ok){S.hasPush=true;renderBanners();toast('Notifications activées')}});return}
  if(t.closest('#cpNum')){toast('Le numéro sera communiqué avant le lancement');return}
  if(t.closest('#bOut')){reset();return}
+ if(t.closest('#bAddPh')){openPhone();return}
 });
 /* retour visuel dès le toucher, avant le relâchement */
 document.addEventListener('pointerdown',e=>{const r=e.target.closest('.row');if(r&&!e.target.closest('.sw'))r.classList.add('press')});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,()=>$$('.row.press').forEach(r=>r.classList.remove('press')),true));
 
-function reset(){if(REAL&&SB){SB.auth.signOut();clearInterval(refreshT)}Object.assign(S,{tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null,iosSim:false,hasPush:false});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$('#vCode').hidden=true;$('#vLogin').hidden=false;$('#phone').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
+function reset(){if(REAL&&SB){SB.auth.signOut();clearInterval(refreshT)}Object.assign(S,{email:'',e164:'',step:null,pendingAlarm:null,tel:'',sp:0,ev:null,mins:10,mode:'call',free:null,plan:null,paid:null,tab:'aff',pending:null,iosSim:false,hasPush:false});S.on.clear();S.watch.clear();$('#vApp').hidden=true;$$('.auth').forEach(x=>x.hidden=true);$('#vLogin').hidden=false;$('#phone').value='';$('#email').value='';$('#bSend').disabled=true;det.classList.remove('open');spD.set(innerWidth);['aff','rev','cpt'].forEach(k=>$(`[data-t="${k}"]`).hidden=k!=='aff')}
 
 /* ================= Mode réel (Supabase) ================= */
 let refreshT=0;
@@ -752,7 +792,7 @@ async function loadReal(){
  S.on=new Set((al||[]).map(a=>a.fight_id));
  if(pr){S.mins=pr.default_minutes;S.mode=pr.default_mode;S.free=pr.free_event_id;S.hasPush=!!pr.push_subscription;
   S.plan=pr.plan&&(pr.plan==='beta'||!pr.plan_until||new Date(pr.plan_until)>new Date())?pr.plan:null;
-  if(pr.phone&&!S.tel)S.tel=pretty(pr.phone)}
+  if(pr.phone){S.e164=S.e164||'+'+String(pr.phone).replace(/^\+/,'');if(!S.tel)S.tel=pretty(S.e164)}}
  if(S.ev&&!EV.some(e=>e.id===S.ev))S.ev=EV[0]&&EV[0].id;
  if(!$('#vApp').hidden)renderAll();
 }
@@ -765,7 +805,8 @@ async function toggleReal(k,btn){
  const{data,error}=await SB.rpc('book_alarm',{p_fight:k});
  if(error||!data){btn&&btn.setAttribute('aria-checked','false');toast('Erreur, réessaie');return}
  if(!data.ok){btn&&btn.setAttribute('aria-checked','false');
-  if(data.reason==='payment_required'){S.free=data.free_event;S.pending=k;payPlan='one';openSheet('pay')}
+  if(data.reason==='phone_required'){if(S.justVerified){toast('Numéro pas encore enregistré, réessaie dans un instant');return}S.e164='';openPhone(k)}
+  else if(data.reason==='payment_required'){S.free=data.free_event;S.pending=k;payPlan='one';openSheet('pay')}
   else toast(data.reason==='fight_over'?'Ce combat est déjà passé':data.reason==='fight_started'?'Ce combat a déjà commencé':'Impossible pour ce combat');return}
  const it=itemOf(k);if(!S.free&&!S.plan&&it)S.free=it.ev.id;
  S.on.add(k);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
@@ -793,9 +834,10 @@ if(REAL){
  loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js').then(async()=>{
   SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true}});
   const{data}=await SB.auth.getSession();
-  if(data&&data.session){S.e164=data.session.user.phone?'+'+String(data.session.user.phone).replace(/^\+/,''):'';await loadReal();showApp();startRefresh()}
+  if(data&&data.session){setUser(data.session.user);await loadReal();showApp();startRefresh()}
  }).catch(()=>toast('Chargement impossible : vérifie ta connexion'));
 }
+if(REAL)$$('.demo').forEach(x=>x.hidden=true);
 if(/[?&]demo/.test(location.search))$('#tw').hidden=false;
 $('#twb').addEventListener('click',()=>{const on=$('#tw').classList.toggle('on');$('#twb').setAttribute('aria-expanded',on)});
 $('#tw').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;const k=b.dataset.tw;

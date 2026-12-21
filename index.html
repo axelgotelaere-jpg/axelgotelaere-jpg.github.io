@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tempo minuteur</title>
-<meta name="claude:search" content="Tempo est un minuteur d'intervalles pour l'entraînement : boxe, MMA, Tabata, HIIT, gainage, étirements ou Pomodoro. On part d'un modèle ou on compose ses propres rounds, puis un grand écran coloré compte les secondes avec cloche, bips, vibrations et guidage vocal en français. Interface sombre aux gros chiffres condensés, une couleur vive par phase. Équivalent d'une appli de chrono fractionné, d'interval timer ou de minuteur de boxe.">
 <meta name="theme-color" content="#14161c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -845,7 +844,7 @@ if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener
 rHome();wkUI();wakeOn(false);
 if(S.openLast){const t=byId(store.get('last',''));if(t)play(t)}
 loadScript('sons-vraie.js').then(()=>{HASV=!!(window.TEMPO_SONS&&window.TEMPO_SONS.vraie);if(HASV&&!(S.ver>=4))S.sound='vraie';if(!HASV&&S.sound==='vraie')S.sound='cloche';S.ver=Math.max(S.ver||0,4);saveS();if(!$('#v-set').hidden)rSet()});
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.TEMPO={phases,total,TPL,PL,fmt,BUF,loadPack,VB,loadVoice,announce,importSound};
 }
 </script>
